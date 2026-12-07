@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title data-i18n="opt_page_title">ChatGloss Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div id="toast-host" class="toast-host" data-open="false">
+    <div class="toast-card">
+      <span id="global-status" class="toast-msg" role="status" aria-live="polite"></span>
+      <div class="toast-actions">
+        <button type="button" id="toast-undo" class="toast-btn" data-i18n="btn_undo" hidden>Undo</button>
+        <button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification" data-i18n-aria="opt_toast_close_aria">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../icons/icon-48.png" alt="" width="36" height="36" class="logo">
+        <div class="brand-copy">
+          <div class="title-row">
+            <h1>ChatGloss</h1>
+            <a id="options-version-badge" href="#data" class="version-badge" title="View release history" data-i18n-title="popup_version_title">v2.4.0</a>
+          </div>
+          <p class="subtitle" data-i18n="opt_subtitle">Extension settings</p>
+        </div>
+      </div>
+
+      <nav class="side-nav" role="tablist" aria-label="Settings categories" data-i18n-aria="opt_nav_aria">
+        <div class="nav-group">
+          <span class="nav-group-label" aria-hidden="true" data-i18n="opt_nav_main">Main</span>
+
+          <button type="button" role="tab" class="nav-item" id="tab-channels" data-tab="channels" aria-controls="view-channels" aria-selected="true">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_channels">Channels &amp; Chats</span>
+            <span id="nav-channels-badge" class="nav-badge" hidden>0</span>
+          </button>
+
+          <button type="button" role="tab" class="nav-item" id="tab-general" data-tab="general" aria-controls="view-general" aria-selected="false" tabindex="-1">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/>
+              <line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_general">Platforms &amp; Display</span>
+          </button>
+
+          <button type="button" role="tab" class="nav-item" id="tab-glossary" data-tab="glossary" aria-controls="view-glossary" aria-selected="false" tabindex="-1">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_glossary">Custom Glossary</span>
+            <span id="nav-glossary-badge" class="nav-badge" hidden>0</span>
+          </button>
+
+          <button type="button" role="tab" class="nav-item" id="tab-ai" data-tab="ai" aria-controls="view-ai" aria-selected="false" tabindex="-1">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <rect x="9" y="9" width="6" height="6"/>
+              <line x1="9" y1="1" x2="9" y2="4"/>
+              <line x1="15" y1="1" x2="15" y2="4"/>
+              <line x1="9" y1="20" x2="9" y2="23"/>
+              <line x1="15" y1="20" x2="15" y2="23"/>
+              <line x1="20" y1="9" x2="23" y2="9"/>
+              <line x1="20" y1="14" x2="23" y2="14"/>
+              <line x1="1" y1="9" x2="4" y2="9"/>
+              <line x1="1" y1="14" x2="4" y2="14"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_ai">Engines &amp; Hybrid AI</span>
+            <span id="nav-ai-status" class="nav-status" data-active="false" data-i18n="opt_nav_ai_free">Free</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label" aria-hidden="true" data-i18n="opt_nav_help">Help &amp; System</span>
+
+          <button type="button" role="tab" class="nav-item" id="tab-guide" data-tab="guide" aria-controls="view-guide" aria-selected="false" tabindex="-1">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_guide">Beginner Guide</span>
+          </button>
+
+          <button type="button" role="tab" class="nav-item" id="tab-data" data-tab="data" aria-controls="view-data" aria-selected="false" tabindex="-1">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+            <span class="nav-label" data-i18n="opt_tab_data">Data &amp; Version</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <label class="sidebar-lang-label" for="sidebar-ui-locale" data-i18n="opt_sidebar_lang">App language</label>
+        <select id="sidebar-ui-locale" class="select sidebar-lang-select" aria-label="App language" data-i18n-aria="opt_sidebar_lang"></select>
+      </div>
+    </aside>
+
+    <main class="content" id="main-content">
+      <!-- TAB 1: CHANNELS -->
+      <section class="tab-view" id="view-channels" role="tabpanel" aria-labelledby="tab-channels">
+        <section class="panel" aria-labelledby="sec-channels">
+          <div class="panel-head">
+            <div class="head-copy">
+              <div class="title-row">
+                <h2 id="sec-channels" data-i18n="ch_heading">Saved channels &amp; chats</h2>
+                <span id="channels-count" class="count-badge" hidden>0</span>
+              </div>
+              <p class="muted" data-i18n="ch_desc">Per-chat language rules are stored locally in your browser and persist even after logging out.</p>
+            </div>
+            <div class="search-wrap">
+              <label for="chat-search" class="sr-only" data-i18n="ch_search_aria">Search channel name or ID</label>
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="chat-search" type="search" class="input search-input" placeholder="Search name or @handle&#8230;" data-i18n-placeholder="ch_search_placeholder">
+            </div>
+          </div>
+
+          <div id="channel-toolbar" class="channel-toolbar" hidden>
+            <div id="channel-site-filters" class="filter-pills" role="group" aria-label="Platform filters"></div>
+            <div class="toolbar-actions">
+              <button type="button" id="toggle-show-off" class="filter-pill" aria-pressed="false">Show Off (0)</button>
+              <button type="button" id="clean-off-btn" class="btn-subtle-danger" hidden>Clean 0 Off</button>
+            </div>
+          </div>
+
+          <div id="channels-dup-banner" class="dup-banner" hidden>
+            <span id="channels-dup-text" class="dup-text"></span>
+            <button type="button" id="merge-dups-btn" class="btn ghost btn-sm" data-i18n="ch_merge_dups">Clean duplicates</button>
+          </div>
+
+          <div id="channels-empty" class="empty-box" hidden>
+            <p class="empty-title" data-i18n="ch_empty_title">No channel rules saved yet</p>
+            <p class="muted" data-i18n="ch_empty_desc">Open Telegram Web, Discord, or WhatsApp Web, enter a foreign chat or channel, then pick a language in the floating corner bar or extension popup.</p>
+          </div>
+
+          <div id="channels-list" class="channel-list" role="list"></div>
+
+          <div id="channels-pagination" class="pagination-row" hidden>
+            <span id="channels-page-info" class="muted num"></span>
+            <div class="pagination-actions">
+              <button type="button" id="channels-more-btn" class="btn ghost btn-sm">Show 10 more</button>
+              <button type="button" id="channels-all-btn" class="btn ghost btn-sm" data-i18n="ch_all_btn">Show all</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 2: PLATFORMS & DISPLAY -->
+      <section class="tab-view" id="view-general" role="tabpanel" aria-labelledby="tab-general" hidden>
+        <section class="panel" id="sec-language-panel" aria-labelledby="sec-language">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-language" data-i18n="gen_lang_heading">Interface language &amp; quick slots</h2>
+              <p class="muted" data-i18n="gen_lang_desc">Choose the extension UI language and the two shortcut languages shown on the floating corner pill and Smart Catch-up toggle.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="ui-locale-select" data-i18n="gen_ui_locale_label">Interface language</label>
+            <select id="ui-locale-select" class="select"></select>
+            <p class="hint" data-i18n="gen_ui_locale_hint">Defaults to English. Select Auto to follow your browser language automatically.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="quick-lang-1" data-i18n="gen_quick_1_label">Quick Pill Slot 1</label>
+              <select id="quick-lang-1" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="label" for="quick-lang-2" data-i18n="gen_quick_2_label">Quick Pill Slot 2</label>
+              <select id="quick-lang-2" class="select"></select>
+            </div>
+          </div>
+          <p class="hint" data-i18n="gen_quick_slots_hint">These two languages sit next to Original in the floating pill, popup bar, and Smart Catch-up panel. You can still choose any of the 15+ languages at any time.</p>
+        </section>
+
+        <section class="panel" id="sec-platforms-panel" aria-labelledby="sec-platforms">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-platforms" data-i18n="gen_platforms_heading">Supported platforms</h2>
+              <p class="muted" data-i18n="gen_platforms_desc">Enable or pause ChatGloss per site without erasing saved rules. X and Threads use Feed Mode for mixed timelines.</p>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="toggle-row" for="site-telegram">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_tg_title">Telegram Web (A &amp; K)</strong>
+                <small data-i18n="plat_tg_desc">Per-channel and chat rules, post comments, pinned banners, polls, link previews, media captions, and bios.</small>
+              </span>
+              <span class="switch">
+                <input id="site-telegram" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="site-x">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_x_title">X / Twitter (Feed Mode)</strong>
+                <small data-i18n="plat_x_desc">Translates foreign posts in your timeline when activated (starts in Original by default) without altering native page fonts.</small>
+              </span>
+              <span class="switch">
+                <input id="site-x" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="site-threads">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_threads_title">Threads (Feed Mode)</strong>
+                <small data-i18n="plat_threads_desc">Translates foreign posts and replies on threads.com &amp; threads.net when activated (starts in Original by default) without touching sidebars.</small>
+              </span>
+              <span class="switch">
+                <input id="site-threads" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="site-discord">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_discord_title">Discord Web</strong>
+                <small data-i18n="plat_discord_desc">Per-channel and DM translation along with reply quotes and compose input translation.</small>
+              </span>
+              <span class="switch">
+                <input id="site-discord" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="site-whatsapp">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_wa_title">WhatsApp Web</strong>
+                <small data-i18n="plat_wa_desc">Per-group and chat translation along with reply quotes and compose input translation.</small>
+              </span>
+              <span class="switch">
+                <input id="site-whatsapp" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="x-feed-auto-mode" data-i18n="gen_x_mode_label">X Feed translation behavior</label>
+              <select id="x-feed-auto-mode" class="select">
+                <option value="all-foreign" data-i18n="feed_mode_all_foreign">Auto-translate all foreign languages</option>
+                <option value="non-latin" data-i18n="feed_mode_non_latin">Non-Latin auto (Latin inline button)</option>
+                <option value="manual" data-i18n="feed_mode_manual">Manual per post only</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="x-feed-target-lang" data-i18n="gen_x_initial_label">X Feed initial mode</label>
+              <select id="x-feed-target-lang" class="select">
+                <option value="off">Original (Off until you pick a language)</option>
+                <option value="en">English (EN)</option>
+                <option value="id">Bahasa Indonesia (ID)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="threads-feed-auto-mode" data-i18n="gen_threads_mode_label">Threads Feed translation behavior</label>
+              <select id="threads-feed-auto-mode" class="select">
+                <option value="all-foreign" data-i18n="feed_mode_all_foreign">Auto-translate all foreign languages</option>
+                <option value="non-latin" data-i18n="feed_mode_non_latin">Non-Latin auto (Latin inline button)</option>
+                <option value="manual" data-i18n="feed_mode_manual">Manual per post only</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="threads-feed-target-lang" data-i18n="gen_threads_initial_label">Threads Feed initial mode</label>
+              <select id="threads-feed-target-lang" class="select">
+                <option value="off">Original (Off until you pick a language)</option>
+                <option value="en">English (EN)</option>
+                <option value="id">Bahasa Indonesia (ID)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="sec-behavior-panel" aria-labelledby="sec-behavior">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-behavior" data-i18n="gen_beh_heading">Display &amp; language protection</h2>
+              <p class="muted" data-i18n="gen_beh_desc">Customize how translations render inside chat bubbles and prevent messages already in your target language from being altered.</p>
+            </div>
+          </div>
+
+          <fieldset class="mode-fieldset">
+            <legend class="label" data-i18n="gen_display_legend">Chat bubble display mode</legend>
+            <div class="mode-grid">
+              <label class="mode-card" for="mode-replace" data-selected="true">
+                <span class="mode-head">
+                  <span class="mode-title-group">
+                    <input id="mode-replace" type="radio" name="display-mode" value="replace">
+                    <strong data-i18n="gen_mode_replace_title">Replace text + hover original</strong>
+                  </span>
+                  <span class="mode-tag" data-i18n="gen_mode_default_tag">Default</span>
+                </span>
+                <span class="mode-desc" data-i18n="gen_mode_replace_desc">Replaces text cleanly inline and reveals the original text in a floating card on hover or badge click.</span>
+                <span class="mode-preview" aria-hidden="true">
+                  <span class="mp-line">First Hull City goal <span class="mp-badge">EN</span></span>
+                </span>
+              </label>
+
+              <label class="mode-card" for="mode-bilingual" data-selected="false">
+                <span class="mode-head">
+                  <span class="mode-title-group">
+                    <input id="mode-bilingual" type="radio" name="display-mode" value="bilingual">
+                    <strong data-i18n="gen_mode_bilingual_title">Bilingual two-layer</strong>
+                  </span>
+                </span>
+                <span class="mode-desc" data-i18n="gen_mode_bilingual_desc">Keeps the original message on top and places the translation right underneath.</span>
+                <span class="mode-preview" aria-hidden="true">
+                  <span class="mp-orig" dir="rtl">&#x0647;&#x062f;&#x0641; &#x0623;&#x0648;&#x0644; &#x0644;&#x0640; &#x0647;&#x0627;&#x0644; &#x0633;&#x064a;&#x062a;&#x064a;</span>
+                  <span class="mp-divider"></span>
+                  <span class="mp-line"><span class="mp-badge">EN</span> First Hull City goal</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="default-source-filter" data-i18n="gen_source_default_label">Default source language filter</label>
+              <select id="default-source-filter" class="select">
+                <option value="auto" data-i18n="gen_source_auto">All foreign languages (Auto)</option>
+                <option value="non-latin" data-i18n="gen_source_non_latin">Non-Latin scripts only (Arabic, Chinese, Cyrillic, etc.)</option>
+                <option value="ar" data-i18n="gen_source_ar">Arabic only</option>
+              </select>
+            </div>
+
+            <div class="field range-field">
+              <label class="label" for="hover-delay"><span data-i18n="gen_hover_delay">Hover card delay:</span> <strong id="hover-delay-value" class="num">250 ms</strong></label>
+              <div class="range-wrap">
+                <input id="hover-delay" type="range" min="100" max="600" step="50" value="250">
+                <div class="range-scale" aria-hidden="true">
+                  <span data-i18n="gen_hover_fast">100 ms (fast)</span>
+                  <span data-i18n="gen_hover_slow">600 ms (relaxed)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="toggle-row" for="anti-indo-guard">
+              <span class="toggle-copy">
+                <strong data-i18n="gen_guard_title">Smart Same-Language Guard</strong>
+                <small data-i18n="gen_guard_desc">Automatically skip messages already written in the target language, including casual slang so it is never rewritten stiffly.</small>
+              </span>
+              <span class="switch">
+                <input id="anti-indo-guard" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="show-floating-pill">
+              <span class="toggle-copy">
+                <strong data-i18n="gen_pill_title">Show floating quick bar (Original + Quick Slots)</strong>
+                <small data-i18n="gen_pill_desc">Appears in the top-right corner of chats and feeds (Telegram, X, Threads, Discord, WhatsApp) without altering host controls.</small>
+              </span>
+              <span class="switch">
+                <input id="show-floating-pill" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="auto-translate-comments">
+              <span class="toggle-copy">
+                <strong data-i18n="gen_comments_title">Auto-translate Telegram post comments</strong>
+                <small data-i18n="gen_comments_desc">When opening post comments on a channel, automatically inherit the parent channel translation language.</small>
+              </span>
+              <span class="switch">
+                <input id="auto-translate-comments" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="auto-offer-foreign-chat">
+              <span class="toggle-copy">
+                <strong data-i18n="gen_offer_title">Offer auto-translation in foreign channels</strong>
+                <small data-i18n="gen_offer_desc">Show a subtle one-click prompt inside the corner pill when opening an unconfigured foreign-script channel.</small>
+              </span>
+              <span class="switch">
+                <input id="auto-offer-foreign-chat" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 3: GLOSSARY -->
+      <section class="tab-view" id="view-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
+        <section class="panel" aria-labelledby="sec-glossary">
+          <div class="panel-head">
+            <div class="head-copy">
+              <div class="title-row">
+                <h2 id="sec-glossary" data-i18n="glo_heading">Custom glossary</h2>
+                <span id="glossary-count" class="count-badge" hidden>0</span>
+              </div>
+              <p class="muted" data-i18n="glo_desc">Lock player names, community terms, or special phrases so translations stay consistent across free scroll and Hybrid AI.</p>
+            </div>
+          </div>
+
+          <form id="glossary-form" class="glossary-form">
+            <div class="grid-2">
+              <div class="field">
+                <label class="label" for="glossary-source" data-i18n="glo_source_label">Original term</label>
+                <input id="glossary-source" type="text" class="input" maxlength="120" required placeholder="Example: &#x0643;&#x0627;&#x0645;&#x0644; or &#x0641;&#x064a;&#x0631;&#x0627;&#x0646;" data-i18n-placeholder="glo_source_placeholder">
+              </div>
+
+              <div class="field">
+                <label class="label" for="glossary-mode" data-i18n="glo_mode_label">Rule</label>
+                <select id="glossary-mode" class="select">
+                  <option value="replace" data-i18n="glo_mode_replace">Replace with</option>
+                  <option value="protect" data-i18n="glo_mode_protect">Keep unchanged</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div id="glossary-target-wrap" class="field">
+                <label class="label" for="glossary-target" data-i18n="glo_target_label">Desired translation</label>
+                <input id="glossary-target" type="text" class="input" maxlength="120" placeholder="Example: full clip or Ferran" data-i18n-placeholder="glo_target_placeholder">
+              </div>
+
+              <div class="field">
+                <label class="label" for="glossary-scope" data-i18n="glo_scope_label">Channel scope</label>
+                <select id="glossary-scope" class="select">
+                  <option value="global" data-i18n="glo_scope_global">All channels (Global)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="glossary-form-foot">
+              <div class="field field-lang">
+                <label class="label" for="glossary-lang" data-i18n="glo_lang_label">Target language</label>
+                <select id="glossary-lang" class="select">
+                  <option value="all" data-i18n="glo_lang_all">All languages</option>
+                  <option value="en">English (EN)</option>
+                  <option value="id">Bahasa Indonesia (ID)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn primary" data-i18n="glo_add_btn">Add term</button>
+            </div>
+
+            <p id="glossary-error" class="inline-error" role="alert" hidden></p>
+          </form>
+
+          <div id="glossary-empty" class="empty-box" hidden>
+            <p class="empty-title" data-i18n="glo_empty_title">No glossary terms yet</p>
+            <p class="muted" data-i18n="glo_empty_desc">Add terms above so player names, slang, or recurring phrases always translate the way you prefer.</p>
+          </div>
+
+          <div id="glossary-list" class="glossary-list" role="list"></div>
+        </section>
+      </section>
+
+      <!-- TAB 4: HYBRID AI & PROVIDERS -->
+      <section class="tab-view" id="view-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+        <section class="panel" id="sec-provider-panel" aria-labelledby="sec-provider">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-provider" data-i18n="ai_heading">Translation engines &amp; Hybrid AI</h2>
+              <p class="muted" data-i18n="ai_desc">Daily scrolling stays free with Google Translate. Add optional AI credentials below only for Retranslate (AI), Explain slang, and Smart Catch-up.</p>
+            </div>
+          </div>
+
+          <div class="ai-overview-grid">
+            <div class="overview-card">
+              <span class="overview-kicker" data-i18n="ai_ov_daily_kicker">Automatic daily scroll</span>
+              <div id="status-daily-provider" class="overview-value" data-i18n="ai_ov_daily_google">Google Translate Free</div>
+              <p class="overview-desc" data-i18n="ai_ov_daily_desc">Runs automatically while scrolling chats or feeds without needing an API key.</p>
+            </div>
+            <div class="overview-card">
+              <div class="overview-top">
+                <span class="overview-kicker" data-i18n="ai_ov_ai_kicker">Hybrid AI On-Demand</span>
+                <span id="status-ai-badge" class="status-chip" data-state="idle" data-i18n="ai_ov_ai_idle">Optional</span>
+              </div>
+              <div id="status-ai-detail" class="overview-value" data-i18n="ai_ov_ai_unset">Not configured</div>
+              <p class="overview-desc" data-i18n="ai_ov_ai_desc">Called only when you click AI Assist or Summarize.</p>
+            </div>
+          </div>
+
+          <form id="provider-form" class="form-stack">
+            <div class="field">
+              <span class="label" id="preset-grid-label" data-i18n="ai_preset_label">Choose Hybrid AI preset (beginner auto-fill)</span>
+              <div id="ai-preset-grid" class="preset-grid" role="group" aria-labelledby="preset-grid-label"></div>
+            </div>
+
+            <details id="ai-guide-details" class="guide-box" open>
+              <summary class="guide-summary">
+                <span id="ai-guide-title">Step-by-step guide: Gemini Free</span>
+                <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </summary>
+              <div class="guide-body">
+                <div class="guide-head-row">
+                  <p id="ai-guide-desc" class="muted"></p>
+                  <a id="ai-guide-link" class="btn ghost btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Open Google AI Studio</a>
+                </div>
+                <ol id="ai-guide-steps" class="guide-steps"></ol>
+                <p id="ai-guide-note" class="hint"></p>
+              </div>
+            </details>
+
+            <div id="byok-fields" class="byok-box">
+              <div id="base-url-wrap" class="field" hidden>
+                <label class="label" for="byok-base-url" data-i18n="ai_base_url_label">API Base URL</label>
+                <input id="byok-base-url" type="url" class="input" placeholder="https://api.openai.com/v1">
+                <p class="hint" data-i18n="ai_base_url_hint">Examples: https://api.groq.com/openai/v1, https://openrouter.ai/api/v1, or http://localhost:11434/v1.</p>
+              </div>
+
+              <div id="model-wrap" class="field">
+                <label class="label" for="byok-model" data-i18n="ai_model_label">Model name</label>
+                <input id="byok-model" type="text" class="input" placeholder="gemini-3.5-flash-lite">
+              </div>
+
+              <div id="deepl-tier-wrap" class="field" hidden>
+                <label class="toggle-row compact" for="deepl-pro">
+                  <span class="toggle-copy">
+                    <strong data-i18n="ai_deepl_pro">Use DeepL Pro endpoint (api.deepl.com)</strong>
+                    <small data-i18n="ai_deepl_pro_hint">Leave disabled for DeepL API Free keys ending with :fx.</small>
+                  </span>
+                  <span class="switch">
+                    <input id="deepl-pro" type="checkbox" role="switch">
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </span>
+                </label>
+              </div>
+
+              <div id="api-key-wrap" class="field">
+                <label class="label" for="byok-api-key" data-i18n="ai_key_label">API key (stored locally on this device only)</label>
+                <p id="api-key-note" class="hint" hidden></p>
+                <div class="input-password-wrap">
+                  <input id="byok-api-key" type="password" class="input input-has-action" autocomplete="off" placeholder="Paste API key here&#8230;" data-i18n-placeholder="ai_key_placeholder">
+                  <button type="button" id="toggle-api-key-btn" class="input-eye-btn" aria-label="Show API key" aria-pressed="false" data-i18n-aria="ai_key_show_aria">
+                    <svg id="eye-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg id="eye-icon-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <details id="daily-provider-details" class="advanced-provider-details">
+              <summary class="advanced-summary">
+                <span data-i18n="ai_adv_summary">Advanced engine settings (change daily scroll provider)</span>
+                <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </summary>
+              <div class="daily-provider-box">
+                <p class="hint" data-i18n="ai_adv_hint">Recommended: keep Google Translate Free for daily scrolling so it stays fast and saves AI quota.</p>
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="label" for="provider-select" data-i18n="ai_daily_select_label">Daily translation provider (Scroll)</label>
+                    <select id="provider-select" class="select">
+                      <option value="google-free">Google Translate Free (No API key)</option>
+                      <option value="gemini">Google Gemini API (BYOK)</option>
+                      <option value="openai-compat">OpenAI-Compatible / Groq / OpenRouter / Ollama</option>
+                      <option value="deepl">DeepL API (BYOK)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="ai-assist-provider" data-i18n="ai_assist_select_label">On-Demand Hybrid AI engine</label>
+                    <select id="ai-assist-provider" class="select">
+                      <option value="gemini">Google Gemini API</option>
+                      <option value="openai-compat">OpenAI-Compatible / Groq / OpenRouter / Ollama</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="actions-row">
+              <button type="submit" class="btn primary" data-i18n="btn_save">Save settings</button>
+              <button type="button" id="test-ai-btn" class="btn ghost" data-loading="false">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span data-i18n="ai_test_ai_btn">Test Hybrid AI</span>
+              </button>
+              <button type="button" id="test-provider-btn" class="btn ghost" data-loading="false">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span data-i18n="ai_test_scroll_btn">Test Scroll</span>
+              </button>
+            </div>
+
+            <div id="test-result" class="test-box" hidden>
+              <div class="test-top">
+                <span id="test-orig-label" class="test-orig" dir="rtl">&#x062f;29 | &#x0647;&#x062f;&#x0641; &#x0623;&#x0648;&#x0644; &#x0644;&#x0640; &#x0647;&#x0627;&#x0644; &#x0633;&#x064a;&#x062a;&#x064a; &#x0636;&#x062f; &#x0628;&#x0648;&#x0631;&#x0646;&#x0645;&#x0648;&#x062b; [1-0]</span>
+                <span id="test-badge" class="test-badge" hidden></span>
+              </div>
+              <div id="test-output" class="test-out"></div>
+              <ul id="test-bullets" class="test-bullets" hidden></ul>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- TAB 5: BEGINNER GUIDE & SHORTCUTS -->
+      <section class="tab-view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <section class="panel" id="sec-guide-panel" aria-labelledby="sec-guide">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-guide" data-i18n="guide_heading">Use ChatGloss in 1 minute</h2>
+              <p class="muted" data-i18n="guide_desc">Core translation works free out of the box with no sign-up or API key.</p>
+            </div>
+            <button type="button" id="guide-open-ai-btn" class="btn primary" data-i18n="guide_setup_ai_btn">Set up Free Hybrid AI</button>
+          </div>
+
+          <ol class="guide-workflow-list">
+            <li class="workflow-item">
+              <span class="workflow-num" aria-hidden="true">1</span>
+              <div class="workflow-copy">
+                <strong data-i18n="guide_step1_title">Translate chats or feeds (X &amp; Threads) on demand</strong>
+                <p data-i18n="guide_step1_desc">Open Telegram Web, Discord Web, WhatsApp Web, X, or Threads. Pages stay in Original mode by default; click a language button in the corner pill (or open the popup) to start translating. Preferences save automatically.</p>
+              </div>
+            </li>
+            <li class="workflow-item">
+              <span class="workflow-num" aria-hidden="true">2</span>
+              <div class="workflow-copy">
+                <strong data-i18n="guide_step2_title">Peek original text &amp; invoke AI when needed</strong>
+                <p data-i18n="guide_step2_desc">Hover over any translated message or click its language badge to see the original text, copy it, or choose Retranslate (AI) and Explain slang.</p>
+              </div>
+            </li>
+            <li class="workflow-item">
+              <span class="workflow-num" aria-hidden="true">3</span>
+              <div class="workflow-copy">
+                <strong data-i18n="guide_step3_title">Translate replies directly inside the compose box</strong>
+                <p data-i18n="guide_step3_desc">Write your reply normally, then click the flag button beside the input box or press Alt+Shift+T before sending. Click Undo to revert to your draft.</p>
+              </div>
+            </li>
+            <li class="workflow-item">
+              <span class="workflow-num" aria-hidden="true">4</span>
+              <div class="workflow-copy">
+                <strong data-i18n="guide_step4_title">Summarize long threads or chats in one click</strong>
+                <p data-i18n="guide_step4_desc">Click Summarize on the top pill (or Summarize AI in the popup) to turn visible posts into key bullets, and flip summary languages directly inside the panel (requires Hybrid AI).</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="panel" aria-labelledby="sec-shortcuts">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-shortcuts" data-i18n="shortcuts_heading">Keyboard shortcuts</h2>
+              <p class="muted" data-i18n="shortcuts_desc">Works directly inside any supported active tab.</p>
+            </div>
+          </div>
+
+          <div class="shortcut-list" role="list">
+            <div class="shortcut-row" role="listitem">
+              <span class="shortcut-keys"><kbd>Alt</kbd> + <kbd>T</kbd></span>
+              <span class="shortcut-desc" data-i18n="shortcut_cycle_desc">Cycle the active chat or feed translation mode (Original, Slot 1, Slot 2).</span>
+            </div>
+            <div class="shortcut-row" role="listitem">
+              <span class="shortcut-keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></span>
+              <span class="shortcut-desc" data-i18n="shortcut_input_desc">Translate your draft inside the compose box to the chosen target language.</span>
+            </div>
+          </div>
+
+          <p class="hint" data-i18n="shortcuts_hint">Want custom keys? Visit chrome://extensions/shortcuts in Chrome/Edge/Brave, or Add-ons &gt; Manage Extension Shortcuts in Firefox.</p>
+        </section>
+      </section>
+
+      <!-- TAB 6: DATA, CACHE & CHANGELOG -->
+      <section class="tab-view" id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+        <section class="panel" aria-labelledby="sec-backup">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-backup" data-i18n="data_backup_heading">Backup &amp; restore (JSON)</h2>
+              <p class="muted" data-i18n="data_backup_desc">Export or restore channel rules, glossary terms, and preferences. Secret API keys are never included in backups.</p>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" id="export-config-btn" class="btn ghost" data-i18n="data_export_btn">Export config (.json)</button>
+            <button type="button" id="import-config-btn" class="btn ghost" data-i18n="data_import_btn">Import config (.json)</button>
+            <input id="import-file-input" type="file" accept="application/json,.json" hidden>
+          </div>
+
+          <p id="import-error" class="inline-error" role="alert" hidden></p>
+
+          <div id="import-preview" class="import-preview" hidden>
+            <p id="import-summary" class="import-summary"></p>
+            <div class="actions-row">
+              <button type="button" id="import-merge-btn" class="btn primary" data-i18n="data_import_merge">Merge</button>
+              <button type="button" id="import-replace-btn" class="btn danger" data-i18n="data_import_replace">Replace all</button>
+              <button type="button" id="import-cancel-btn" class="btn ghost" data-i18n="btn_cancel">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="sec-cache">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2 id="sec-cache" data-i18n="data_cache_heading">Local translation cache</h2>
+              <p class="muted" data-i18n="data_cache_desc">Caches translations locally for instant scrolling back and forth with fewer requests.</p>
+            </div>
+            <div class="cache-actions">
+              <button type="button" id="clear-cache-btn" class="btn danger" data-i18n="data_cache_clear">Clear cache</button>
+              <div id="clear-cache-confirm-wrap" class="confirm-inline" hidden>
+                <span class="confirm-text" data-i18n="data_cache_confirm_q">Delete all cached translations?</span>
+                <button type="button" id="clear-cache-confirm" class="btn danger" data-i18n="data_cache_confirm_yes">Yes, clear</button>
+                <button type="button" id="clear-cache-cancel" class="btn ghost" data-i18n="btn_cancel">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="sec-changelog-panel" aria-labelledby="sec-changelog">
+          <div class="panel-head">
+            <div class="head-copy">
+              <div class="title-row">
+                <h2 id="sec-changelog" data-i18n="data_changelog_heading">Release history</h2>
+                <span id="changelog-current-version" class="count-badge">v2.4.0</span>
+              </div>
+              <p class="muted" data-i18n="data_changelog_desc">Changelog synced directly from CHANGELOG.md at build time (including TeleGloss history).</p>
+            </div>
+          </div>
+
+          <div id="changelog-list" class="changelog-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

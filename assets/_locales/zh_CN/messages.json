@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - 跨平台聊天与动态翻译器"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "在 Telegram、X、Threads、Discord 与 WhatsApp Web 中原地翻译聊天与动态，不破坏原有排版，支持可选混合 AI 与术语表。"
+  },
+  "cmdCycleLanguage": {
+    "message": "切换当前聊天或动态的翻译模式"
+  },
+  "cmdTranslateInput": {
+    "message": "翻译当前聊天输入框中的文本"
+  }
+}

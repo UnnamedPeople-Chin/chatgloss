@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - Мультиплатформенный переводчик чатов и лент"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "Переводите чаты и ленты (Telegram, X, Threads, Discord, WhatsApp Web) без поломки вёрстки, с гибридным ИИ и глоссарием."
+  },
+  "cmdCycleLanguage": {
+    "message": "Переключить режим перевода активного чата или ленты"
+  },
+  "cmdTranslateInput": {
+    "message": "Перевести текст в активном поле ввода"
+  }
+}

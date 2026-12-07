@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - Penerjemah Chat & Feed Lintas Platform"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "Terjemahkan chat & feed (Telegram, X, Threads, Discord, WhatsApp Web) tanpa merusak layout, plus Hybrid AI & kamus istilah."
+  },
+  "cmdCycleLanguage": {
+    "message": "Ganti mode terjemahan chat atau feed aktif"
+  },
+  "cmdTranslateInput": {
+    "message": "Terjemahkan teks di kolom ketik chat ke bahasa target"
+  }
+}

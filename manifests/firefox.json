@@ -1,0 +1,19 @@
+{
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "optional_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chatgloss@unnamedpeople-chin.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent"]
+      }
+    }
+  }
+}

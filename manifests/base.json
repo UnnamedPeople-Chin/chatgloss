@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
+  "version": "2.4.0",
+  "default_locale": "en",
+  "homepage_url": "https://github.com/UnnamedPeople-Chin/chatgloss",
+  "description": "__MSG_extDescription__",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://web.telegram.org/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://threads.com/*",
+    "https://www.threads.com/*",
+    "https://threads.net/*",
+    "https://www.threads.net/*",
+    "https://discord.com/*",
+    "https://web.whatsapp.com/*",
+    "https://translate.googleapis.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "ChatGloss",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.telegram.org/a/*",
+        "https://web.telegram.org/k/*",
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://threads.com/*",
+        "https://www.threads.com/*",
+        "https://threads.net/*",
+        "https://www.threads.net/*",
+        "https://discord.com/channels/*",
+        "https://web.whatsapp.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "cycle-chat-language": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "__MSG_cmdCycleLanguage__"
+    },
+    "translate-input": {
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
+      "description": "__MSG_cmdTranslateInput__"
+    }
+  }
+}

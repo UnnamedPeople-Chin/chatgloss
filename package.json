@@ -1,0 +1,28 @@
+{
+  "name": "telegloss",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-platform ChatGloss translator for Telegram, X, Threads, Discord, and WhatsApp with 15+ target languages, 8 UI locales, non-destructive in-place replacement, Hybrid AI assist, and persistent rules.",
+  "scripts": {
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "gen:store-assets": "node scripts/gen-store-assets.mjs",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs --target=chrome",
+    "build:firefox": "node scripts/build.mjs --target=firefox",
+    "package": "node scripts/package.mjs",
+    "dev:chrome": "node scripts/build.mjs --target=chrome --watch",
+    "dev:firefox": "node scripts/build.mjs --target=firefox --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "happy-dom": "^17.6.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

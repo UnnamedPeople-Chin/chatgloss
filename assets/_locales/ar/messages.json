@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - مترجم الدردشات والمنشورات متعدد المنصات"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "ترجم الدردشات والمنشورات (Telegram وX وThreads وDiscord وWhatsApp) مباشرة دون إفساد التصميم مع ذكاء هجين ومسرد."
+  },
+  "cmdCycleLanguage": {
+    "message": "تبديل وضع الترجمة للدردشة أو المنشورات النشطة"
+  },
+  "cmdTranslateInput": {
+    "message": "ترجمة النص في مربع الكتابة النشط"
+  }
+}

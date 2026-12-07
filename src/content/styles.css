@@ -1,0 +1,335 @@
+/* TeleGloss isolated styles inside Telegram Web. Strictly namespaced with .tgtr-* */
+
+.tgtr-translated-host {
+  unicode-bidi: isolate;
+}
+
+.tgtr-reply-quote,
+.tgtr-pinned-text,
+.tgtr-service-text,
+.tgtr-chrome-text {
+  unicode-bidi: isolate;
+}
+
+.tgtr-translated-host a.tgtr-link,
+.tgtr-bilingual-body a.tgtr-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-position: from-font;
+  text-underline-offset: 2px;
+}
+
+@keyframes tgtr-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tgtr-pop-in {
+  from {
+    opacity: 0.85;
+    scale: 0.92;
+  }
+}
+
+@keyframes tgtr-strip-in {
+  from {
+    opacity: 0.7;
+    translate: 0 4px;
+  }
+}
+
+@keyframes tgtr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tgtr-badge {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  min-height: 20px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  vertical-align: middle;
+  text-decoration: none;
+  text-transform: none;
+  text-box: trim-both cap alphabetic;
+  background: rgba(13, 148, 136, 0.18);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  box-shadow: none;
+  user-select: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, scale 150ms ease-out;
+  animation: tgtr-fade-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tgtr-badge {
+    animation-name: tgtr-pop-in;
+  }
+}
+
+.tgtr-badge:not(.tgtr-badge-static):not(:disabled):active {
+  scale: 0.96;
+}
+
+.tgtr-badge.tgtr-badge-static {
+  margin-inline-start: 0;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tgtr-badge:not(.tgtr-badge-static):hover,
+  .tgtr-translated-host:hover > .tgtr-badge:not(.tgtr-badge-static) {
+    background: rgba(45, 212, 191, 0.25);
+    border-color: rgba(94, 234, 212, 0.56);
+  }
+}
+
+.tgtr-badge:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+html[data-tgtr-surface-theme="light"] .tgtr-badge,
+html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-badge {
+  background: rgba(15, 118, 110, 0.11);
+  color: #0f766e;
+  border-color: rgba(15, 118, 110, 0.32);
+}
+
+html[data-tgtr-surface-theme="light"] .tgtr-badge:focus-visible,
+html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-badge:focus-visible {
+  outline-color: #0f766e;
+}
+
+@media (hover: hover) {
+  html[data-tgtr-surface-theme="light"] .tgtr-badge:not(.tgtr-badge-static):hover,
+  html[data-tgtr-surface-theme="light"] .tgtr-translated-host:hover > .tgtr-badge:not(.tgtr-badge-static),
+  html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-badge:not(.tgtr-badge-static):hover,
+  html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-translated-host:hover > .tgtr-badge:not(.tgtr-badge-static) {
+    background: rgba(15, 118, 110, 0.18);
+    border-color: rgba(15, 118, 110, 0.48);
+  }
+}
+
+/* Optional bilingual mode block appended below original message. */
+.tgtr-bilingual-block {
+  display: block !important;
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.26) !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: start !important;
+  font-size: var(--message-text-size, var(--messages-text-size, 0.95rem)) !important;
+  line-height: 1.42 !important;
+  word-break: break-word !important;
+  animation: tgtr-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.tgtr-bilingual-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.tgtr-bilingual-body {
+  display: block;
+}
+
+/* Loading, peek-original, and error strips (non-destructive). */
+.tgtr-status,
+.tgtr-error,
+.tgtr-peek-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 5px !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  font-size: 0.75rem !important;
+  line-height: 1.35 !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  user-select: none !important;
+  animation: tgtr-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tgtr-bilingual-block,
+  .tgtr-status,
+  .tgtr-error,
+  .tgtr-peek-bar {
+    animation-name: tgtr-strip-in;
+  }
+}
+
+.tgtr-status {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+html[data-tgtr-surface-theme="light"] .tgtr-status,
+html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-status {
+  color: #334155;
+  background: rgba(71, 85, 105, 0.11);
+}
+
+.tgtr-spinner {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  flex-shrink: 0;
+  animation: tgtr-spin 850ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgtr-spinner {
+    animation-duration: 6s;
+  }
+}
+
+@media (forced-colors: active) {
+  .tgtr-spinner {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    border-top-color: transparent;
+  }
+}
+
+.tgtr-error {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(252, 165, 165, 0.3);
+}
+
+.tgtr-error-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+html[data-tgtr-surface-theme="light"] .tgtr-error,
+html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-error {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.09);
+  border-color: rgba(185, 28, 28, 0.28);
+}
+
+.tgtr-peek-bar {
+  color: #5eead4;
+  background: rgba(13, 148, 136, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.32);
+}
+
+html[data-tgtr-surface-theme="light"] .tgtr-peek-bar,
+html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-peek-bar {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.09);
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+.tgtr-inline-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-position: from-font;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  padding: 1px 5px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease-out, scale 150ms ease-out;
+}
+
+.tgtr-inline-btn:not(:disabled):active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .tgtr-inline-btn:hover {
+    background: rgba(148, 163, 184, 0.18);
+  }
+}
+
+.tgtr-inline-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tgtr-x-translate-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-top: 6px !important;
+  direction: ltr !important;
+}
+
+.tgtr-x-translate-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  min-height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: rgba(15, 118, 110, 0.16);
+  color: #5eead4;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, scale 150ms ease-out;
+}
+
+[data-tgtr-surface-theme="light"] .tgtr-x-translate-btn {
+  border-color: rgba(15, 118, 110, 0.34);
+  background: rgba(15, 118, 110, 0.09);
+  color: #0f766e;
+}
+
+@media (hover: hover) {
+  .tgtr-x-translate-btn:hover {
+    background: rgba(15, 118, 110, 0.28);
+    border-color: rgba(94, 234, 212, 0.56);
+  }
+  [data-tgtr-surface-theme="light"] .tgtr-x-translate-btn:hover {
+    background: rgba(15, 118, 110, 0.16);
+    border-color: rgba(15, 118, 110, 0.5);
+  }
+}
+
+.tgtr-x-translate-btn:active {
+  scale: 0.96;
+}
+
+.tgtr-x-translate-btn:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}

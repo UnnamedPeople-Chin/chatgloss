@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+coverage/
+PRD.md
+tasks/
+docs/ideas/
+.DS_Store
+*.log

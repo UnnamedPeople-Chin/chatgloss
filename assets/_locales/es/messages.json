@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - Traductor multiplataforma de chats y feeds"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "Traduce chats y feeds (Telegram, X, Threads, Discord, WhatsApp Web) sin alterar el diseño, con IA Híbrida opcional y glosario."
+  },
+  "cmdCycleLanguage": {
+    "message": "Cambiar el modo de traducción del chat o feed activo"
+  },
+  "cmdTranslateInput": {
+    "message": "Traducir el texto en el cuadro de mensaje activo"
+  }
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatGloss</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../icons/icon-32.png" alt="" width="24" height="24" class="logo">
+        <div>
+          <div class="title-row">
+            <h1 class="title">ChatGloss</h1>
+            <button type="button" id="version-badge" class="version-pill" title="View release history" data-i18n-title="popup_version_title">v2.4.0</button>
+          </div>
+          <p class="subtitle" data-i18n="popup_subtitle">Cross-platform chat &amp; feed translator</p>
+        </div>
+      </div>
+
+      <label class="switch" for="global-enabled">
+        <input id="global-enabled" type="checkbox" role="switch">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span id="global-enabled-label" class="switch-label" data-i18n="popup_status_active">Active</span>
+      </label>
+    </header>
+
+    <section id="loading-state" class="card state-card loading-row" aria-busy="true">
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="muted" data-i18n="popup_loading">Loading active tab status&#8230;</p>
+    </section>
+
+    <section id="unsupported-state" class="card state-card" hidden>
+      <p class="state-heading" data-i18n="popup_unsupported_heading">This page is not supported</p>
+      <p class="muted" data-i18n="popup_unsupported_desc">Open Telegram Web (A/K), X (Twitter), Threads, Discord Web, or WhatsApp Web to use ChatGloss.</p>
+      <div class="state-actions">
+        <a class="btn primary" href="https://web.telegram.org/a/" target="_blank" rel="noopener noreferrer" data-i18n="popup_open_telegram">Open Telegram Web</a>
+      </div>
+    </section>
+
+    <section id="no-chat-state" class="card state-card" hidden>
+      <p class="state-heading" data-i18n="popup_nochat_heading">No chat selected yet</p>
+      <p class="muted" data-i18n="popup_nochat_desc">Open a channel or chat in Telegram Web, Discord Web, or WhatsApp Web, then set its target language here.</p>
+    </section>
+
+    <section id="chat-panel" class="card" hidden>
+      <div class="chat-head">
+        <div id="chat-avatar-slot" class="popup-avatar-slot" hidden aria-hidden="true"></div>
+        <div class="chat-meta">
+          <span class="eyebrow" data-i18n="popup_active_chat">Active chat</span>
+          <h2 class="chat-heading"><bdi id="chat-title" class="chat-name" dir="auto">-</bdi></h2>
+        </div>
+        <span id="client-badge" class="chip">Web A</span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lang-group-label" data-i18n="popup_translate_label">Translate this chat to</span>
+        <div class="segmented" role="group" aria-labelledby="lang-group-label">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" class="seg-btn" data-lang="off" aria-pressed="true" data-i18n="lang_original">Original</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">English</button>
+          <button type="button" class="seg-btn" data-lang="id" aria-pressed="false">Indonesia</button>
+        </div>
+        <div class="more-lang-row">
+          <label class="more-lang-label" id="more-lang-label" for="more-lang-select" data-i18n="popup_more_lang_label">More languages</label>
+          <select id="more-lang-select" class="select select-compact" aria-labelledby="more-lang-label"></select>
+        </div>
+        <p class="hint" data-i18n="popup_hint_persist">Saved per chat and persists across restarts.</p>
+      </div>
+
+      <div class="field" id="source-filter-field">
+        <label class="field-label" for="chat-source-filter" data-i18n="popup_source_filter_label">Source language filter (this chat)</label>
+        <select id="chat-source-filter" class="select">
+          <option value="inherit" data-i18n="filter_inherit">Use global default</option>
+          <option value="auto" data-i18n="filter_auto">All foreign languages (Auto)</option>
+          <option value="non-latin" data-i18n="filter_non_latin">Non-Latin scripts only (Arabic, Chinese, Russian)</option>
+          <option value="ar" data-i18n="filter_ar">Arabic only</option>
+        </select>
+      </div>
+
+      <div class="field" id="x-feed-mode-field" hidden>
+        <label class="field-label" id="feed-mode-label" for="x-feed-auto-mode" data-i18n="popup_feed_mode_x">X Feed translation behavior</label>
+        <select id="x-feed-auto-mode" class="select">
+          <option value="all-foreign" data-i18n="feed_mode_all_foreign">All foreign languages automatically</option>
+          <option value="non-latin" data-i18n="feed_mode_non_latin">Auto non-Latin (inline button for Latin)</option>
+          <option value="manual" data-i18n="feed_mode_manual">Manual per post only</option>
+        </select>
+      </div>
+
+      <label class="toggle-row" id="auto-comments-row" for="auto-translate-comments">
+        <span class="toggle-label" data-i18n="popup_auto_comments">Auto-translate post comments</span>
+        <span class="switch">
+          <input id="auto-translate-comments" type="checkbox" role="switch">
+          <span class="switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+
+      <div class="chat-stats">
+        <span id="translated-count" class="stat-text">0 messages translated</span>
+        <div class="stat-actions">
+          <button type="button" id="popup-catchup-btn" class="btn-mini" title="Summarize visible messages with Smart Catch-up AI" data-i18n="popup_catchup_btn" data-i18n-title="popup_catchup_title">Summarize AI</button>
+          <span class="shortcut-hint"><kbd>Alt+T</kbd></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="status-line" role="status" aria-live="polite" id="status-msg" data-visible="false"></div>
+      <div class="footer-row">
+        <span id="saved-rules-count" class="muted small">0 active channels</span>
+        <div class="footer-actions">
+          <button type="button" id="open-guide" class="btn ghost btn-guide" title="Open quick start guide &amp; AI setup" data-i18n-title="popup_guide_title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span data-i18n="popup_guide_btn">Guide</span>
+          </button>
+          <button type="button" id="open-options" class="btn ghost" data-i18n="popup_settings_btn">Settings</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

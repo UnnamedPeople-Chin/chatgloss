@@ -1,0 +1,22 @@
+{
+  "extName": {
+    "message": "ChatGloss - Multi-Platform Chat & Feed Translator",
+    "description": "Extension name shown in browser and store listings."
+  },
+  "extShortName": {
+    "message": "ChatGloss",
+    "description": "Short extension name."
+  },
+  "extDescription": {
+    "message": "Translate chats and feeds (Telegram, X, Threads, Discord, WhatsApp Web) cleanly in-place with optional Hybrid AI and glossary.",
+    "description": "Short store summary under 132 characters."
+  },
+  "cmdCycleLanguage": {
+    "message": "Cycle active chat or feed translation mode",
+    "description": "Keyboard shortcut description for cycling translation target."
+  },
+  "cmdTranslateInput": {
+    "message": "Translate text in the active chat compose box",
+    "description": "Keyboard shortcut description for translating compose input."
+  }
+}

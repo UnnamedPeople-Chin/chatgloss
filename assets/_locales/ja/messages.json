@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ChatGloss - マルチプラットフォーム対応チャット・フィード翻訳"
+  },
+  "extShortName": {
+    "message": "ChatGloss"
+  },
+  "extDescription": {
+    "message": "Telegram、X、Threads、Discord、WhatsApp Web のチャットや投稿を元のレイアウトのまま翻訳。ハイブリッドAIや用語集にも対応。"
+  },
+  "cmdCycleLanguage": {
+    "message": "現在のチャットまたはフィードの翻訳モードを切り替え"
+  },
+  "cmdTranslateInput": {
+    "message": "入力欄のテキストを翻訳"
+  }
+}
