@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatGloss | Multi-Platform Chat &amp; Feed Translator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-fg: #ffffff;
+      --accent-soft: #ccfbf1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1116;
+        --surface: #121b22;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #14b8a6;
+        --accent-fg: #042f2e;
+        --accent-soft: rgba(20, 184, 166, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      padding: 36px 16px 64px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .hero, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.15; }
+    h2 { margin: 0 0 12px; font-size: 19px; }
+    .lead { color: var(--muted); font-size: 16px; margin: 0 0 20px; max-width: 68ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .item h3 { margin: 0 0 6px; font-size: 15px; }
+    .item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">v2.4.0 &middot; Chromium &amp; Firefox MV3</span>
+      <h1>ChatGloss</h1>
+      <p class="lead">
+        Translate messages, feeds, and replies directly in place on Telegram Web, X (Twitter), Threads, Discord Web,
+        and WhatsApp Web without breaking formatting, emojis, or layout.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/UnnamedPeople-Chin/chatgloss/releases">Download Releases</a>
+        <a class="btn" href="./privacy.html">Privacy Policy</a>
+        <a class="btn" href="https://github.com/UnnamedPeople-Chin/chatgloss">GitHub Repository</a>
+        <a class="btn" href="https://github.com/UnnamedPeople-Chin/chatgloss/issues">Support &amp; Issues</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Supported Platforms &amp; Core Highlights</h2>
+      <div class="grid">
+        <div class="item">
+          <h3>Non-Destructive In-Place Translation</h3>
+          <p>Updates text nodes cleanly on Telegram Web K/A, X, Threads (Feed + DMs), Discord Web, and WhatsApp Web across 15+ languages.</p>
+        </div>
+        <div class="item">
+          <h3>Free Daily Engine + Hybrid AI</h3>
+          <p>Works zero-config with free Google Translate while supporting optional BYOK Gemini, Groq, OpenRouter, DeepL, and local Ollama.</p>
+        </div>
+        <div class="item">
+          <h3>Compose Translator &amp; Glossary</h3>
+          <p>Translate outgoing replies directly inside your input box with one-click Undo and custom per-channel glossary rules.</p>
+        </div>
+        <div class="item">
+          <h3>Global UI in 8 Locales + RTL</h3>
+          <p>English, Indonesian, Spanish, Portuguese, Arabic (full RTL), Simplified Chinese, Japanese, and Russian.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

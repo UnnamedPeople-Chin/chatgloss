@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy | ChatGloss</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1116;
+        --surface: #121b22;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+      padding: 32px 16px 56px;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+    h2 { margin: 28px 0 10px; font-size: 18px; }
+    p, li { color: var(--fg); }
+    .meta { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    ul { padding-left: 20px; }
+    li + li { margin-top: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+    }
+    a { color: var(--accent); }
+    nav { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="eyebrow">ChatGloss Browser Extension</span>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Last updated: December 8, 2026 | Version 2.4.0</p>
+
+    <p>
+      ChatGloss is an open-source browser extension that translates messages, posts, and compose drafts in place across
+      Telegram Web, X (Twitter), Threads, Discord Web, and WhatsApp Web.
+    </p>
+
+    <h2>1. Zero Tracking &amp; Zero Developer Servers</h2>
+    <p>
+      ChatGloss operates with <strong>no analytics, no telemetry, no advertising SDKs, and no developer-owned backend servers</strong>.
+      The developer never receives or stores your messages, chat lists, browsing activity, API keys, or backup files.
+    </p>
+
+    <h2>2. Network Requests for Translation</h2>
+    <p>All supported websites start in <strong>Original</strong> mode by default. No page text leaves your browser unless you actively enable translation or summarize a conversation:</p>
+    <ul>
+      <li><strong>Default daily translation:</strong> Only visible text nodes from active chats/feeds or drafts you explicitly translate are sent via HTTPS to Google Translate (<code>https://translate.googleapis.com</code>).</li>
+      <li><strong>Optional BYOK AI engines:</strong> When you configure your own API key (Gemini, DeepL, OpenAI, Groq, OpenRouter, or compatible API) and invoke translation, <em>Retranslate (AI)</em>, <em>Explain slang</em>, or <em>Smart Catch-up</em>, text is sent directly from your browser to that selected provider.</li>
+      <li><strong>Local Ollama:</strong> When pointed at <code>http://localhost:11434</code> or <code>http://127.0.0.1</code>, requests stay 100% on your machine.</li>
+    </ul>
+    <p>URLs, <code>@mentions</code>, Latin <code>#hashtags</code>, code blocks, and protected glossary entries are masked locally before any request is made.</p>
+
+    <h2>3. Storage Usage (Local vs. Synced)</h2>
+    <ul>
+      <li><strong>Strictly local (<code>storage.local</code> &amp; IndexedDB, never synced):</strong> Optional API keys, compact <code>64x64</code> channel/group avatar thumbnails (200-entry LRU limit), and translation cache entries. Secret API keys and cached avatars are excluded from JSON exports.</li>
+      <li><strong>Browser profile sync (<code>storage.sync</code>, non-sensitive preferences):</strong> Per-chat language rules, custom glossary entries, Quick Slots, display settings, and UI language preference.</li>
+    </ul>
+
+    <h2>4. Deleting Your Data</h2>
+    <p>
+      You can clear cached translations in <strong>Settings &rarr; Data &amp; Version &rarr; Clear cache</strong>, delete saved chat rules or glossary terms at any time, or remove all extension storage by uninstalling ChatGloss.
+    </p>
+
+    <h2>5. Contact &amp; Security Disclosures</h2>
+    <p>
+      Privacy questions, bug reports, and disclosures are handled directly via GitHub Issues:
+      <a href="https://github.com/UnnamedPeople-Chin/chatgloss/issues">https://github.com/UnnamedPeople-Chin/chatgloss/issues</a>
+    </p>
+
+    <nav>
+      <a href="./index.html">Overview</a> &middot;
+      <a href="https://github.com/UnnamedPeople-Chin/chatgloss">Source Code on GitHub</a> &middot;
+      <a href="https://github.com/UnnamedPeople-Chin/chatgloss/issues">Support &amp; Issues</a>
+    </nav>
+  </main>
+</body>
+</html>
