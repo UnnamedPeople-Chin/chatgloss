@@ -51,6 +51,8 @@ const HASHTAG_REGEX = /(^|[\s(|[])(#[\p{Script=Latin}0-9_]{2,64})(?=$|[^\p{L}\p{
 const COMMAND_REGEX = /(^|\s)(\/[a-zA-Z0-9_]{2,32}(?:@[a-zA-Z0-9_]{3,32})?)\b/g;
 const INLINE_CODE_REGEX = /`[^`\n]+`/g;
 const SCORE_OR_TIME_REGEX = /(?:\[\s*\d+\s*[-:]\s*\d+\s*\]|\b\d{1,2}[:.-]\d{1,2}\b)/g;
+const FLAG_OR_TAG_EMOJI_REGEX =
+  /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}|[\u{1F3F3}\u{1F3F4}]\uFE0F?\u200D\p{Extended_Pictographic}\uFE0F?|\p{Regional_Indicator}{2}|[\u{1F3F3}\u{1F3F4}]\uFE0F?|[\u{E0020}-\u{E007F}]+/gu;
 
 /**
  * High-signal colloquial Indonesian words & particles that Google Translate often
@@ -281,9 +283,9 @@ function buildGlossaryPattern(normSource: string): RegExp {
 }
 
 /**
- * Masks URLs, @mentions, #hashtags, /commands, inline code, and active glossary
- * entries before sending to external translation engines so protected/custom tokens
- * never get mangled.
+ * Masks URLs, @mentions, #hashtags, /commands, inline code, flag emojis / Unicode tag
+ * sequences, and active glossary entries before sending to external translation engines
+ * so protected/custom tokens never get mangled.
  */
 export function protectTokens(text: string, glossary?: GlossaryEntry[]): ProtectedTextResult {
   const tokens: string[] = [];
@@ -299,6 +301,7 @@ export function protectTokens(text: string, glossary?: GlossaryEntry[]): Protect
   masked = masked.replace(MENTION_REGEX, (_full, lead: string, handle: string) => `${lead}${stash(handle)}`);
   masked = masked.replace(HASHTAG_REGEX, (_full, lead: string, tag: string) => `${lead}${stash(tag)}`);
   masked = masked.replace(COMMAND_REGEX, (_full, lead: string, cmd: string) => `${lead}${stash(cmd)}`);
+  masked = masked.replace(FLAG_OR_TAG_EMOJI_REGEX, (m) => stash(m));
 
   if (glossary && glossary.length > 0) {
     const activeEntries = [...glossary]
@@ -331,7 +334,7 @@ export function protectTokens(text: string, glossary?: GlossaryEntry[]): Protect
 
 export function restoreTokens(text: string, tokens: string[]): string {
   if (tokens.length === 0) return text;
-  return text.replace(/\[\[\s*TG\s*(\d+)\s*\]\]/gi, (full, idxStr: string) => {
+  return text.replace(/[\[［【]{2}\s*TG\s*(\d+)\s*[\]］】]{2}/gi, (full, idxStr: string) => {
     const idx = Number(idxStr);
     return tokens[idx] ?? full;
   });

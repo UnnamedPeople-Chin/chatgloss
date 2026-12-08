@@ -155,6 +155,42 @@ describe('token protection', () => {
     expect(normalizeMathAlnum('ＢＲＥＡＫＩＮＧ ＮＥＷＳ')).toBe('BREAKING NEWS');
     expect(normalizeMathAlnum('Bʀᴇᴀᴋɪɴɢ Nᴇᴡꜱ')).toBe('Breaking News');
   });
+
+  it('masks flag emojis and Unicode tag sequences while keeping regular emojis intact', () => {
+    const england = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}';
+    const scotland = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}';
+    const wales = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}';
+    const pirate = '\u{1F3F4}\u200D\u2620\uFE0F';
+    const rainbow = '\u{1F3F3}\uFE0F\u200D\u{1F308}';
+    const trans = '\u{1F3F3}\uFE0F\u200D\u26A7\uFE0F';
+    const strayTags = '\u{E0067}\u{E007F}';
+
+    const original = `Match ${england} ${scotland} ${wales} ${pirate} ${rainbow} ${trans} 🇬🇧 🇪🇸 🇮🇩 🏴 🏳️ ${strayTags} ⚽🔥❤️`;
+    const { maskedText, tokens } = protectTokens(original);
+
+    expect(tokens).toEqual([
+      england,
+      scotland,
+      wales,
+      pirate,
+      rainbow,
+      trans,
+      '🇬🇧',
+      '🇪🇸',
+      '🇮🇩',
+      '🏴',
+      '🏳️',
+      strayTags,
+    ]);
+    expect(maskedText).toContain('⚽🔥❤️');
+    expect(maskedText).not.toMatch(/[\u{E0020}-\u{E007F}]/u);
+    expect(maskedText).not.toContain('🇬🇧');
+    expect(restoreTokens(maskedText, tokens)).toBe(original);
+
+    // Restores spaced or fullwidth brackets returned by MT engines.
+    const fwOutput = 'Pertandingan ［［ TG 0 ］］ & 【【TG1】】 ⚽🔥❤️';
+    expect(restoreTokens(fwOutput, tokens)).toBe(`Pertandingan ${england} & ${scotland} ⚽🔥❤️`);
+  });
 });
 
 describe('custom glossary masking and foreign script analysis', () => {

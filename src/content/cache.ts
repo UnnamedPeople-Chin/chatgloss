@@ -22,7 +22,7 @@ export function makeCacheKey(
   segmentCount = 1,
   glossarySig = '',
 ): string {
-  return `v3:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
+  return `v4:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
 }
 
 export class TranslationCache {

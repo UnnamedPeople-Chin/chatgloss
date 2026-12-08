@@ -76,6 +76,40 @@ describe('Google Free provider', () => {
     expect(decodeURIComponent(seenUrl)).toContain('[[TG0]]');
     expect(result.translatedText).toBe('Aston Villa goal full clip');
   });
+
+  it('masks subdivision tag flags like England before Google Free request and restores them cleanly', async () => {
+    const england = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}';
+    const tweet = `AG is ready for another match against a Premier League team ${england}`;
+    let seenQuery = '';
+
+    const fakeFetch = vi.fn(async (url: string | URL | Request) => {
+      const parsedUrl = new URL(String(url));
+      seenQuery = parsedUrl.searchParams.get('q') ?? '';
+      return new Response(
+        JSON.stringify([
+          [['AG siap untuk pertandingan lain melawan tim Liga Premier [[TG0]]', seenQuery]],
+          null,
+          'en',
+        ]),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const result = await translateWithGoogleFree({
+      text: tweet,
+      targetLang: 'id',
+      settings: DEFAULT_GLOBAL_SETTINGS,
+      apiKey: '',
+      fetchImpl: fakeFetch,
+    });
+
+    expect(seenQuery).toContain('[[TG0]]');
+    expect(seenQuery).not.toContain(england);
+    expect(seenQuery).not.toMatch(/[\u{E0020}-\u{E007F}]/u);
+    expect(result.translatedText).toBe(
+      `AG siap untuk pertandingan lain melawan tim Liga Premier ${england}`,
+    );
+  });
 });
 
 describe('BYOK dispatch (Gemini & DeepL)', () => {
