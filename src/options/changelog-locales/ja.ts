@@ -13,6 +13,25 @@ export const JA_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.1': {
+    summary:
+      'Unicode 国旗・地域タグ絵文字における機械翻訳のハルシネーションや国旗の誤置換を防止し、古いキャッシュを自動的に無効化します。',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: '国旗絵文字と Unicode タグシーケンス保護',
+            text: '地域タグ旗（`🏴󠁧󠁢󠁥󠁮󠁧󠁿`, `🏴󠁧󠁢󠁳󠁣󠁴󠁿`, `🏴󠁧󠁢󠁷󠁬󠁳󠁿`）、ZWJ 旗（`🏴‍☠️`, `🏳️‍🌈`, `🏳️‍⚧️`）、国旗（`🇬🇧`, `🇪🇸`, `🇮🇩`）、単体旗（`🏴`, `🏳️`）、および孤立した Unicode タグ符号位置（`U+E0020..U+E007F`）を翻訳エンジン送信前に `protectTokens` で `[[TGn]]` プレースホルダーとして保護し、通常の絵文字を保ちつつ全角括弧への変換も正しく復元します。',
+          },
+          {
+            lead: 'キャッシュキープレフィックス自動更新 (`v4:`)',
+            text: '`makeCacheKey` のプレフィックスを `v3:` から `v4:` へ更新し、IndexedDB に残った破損済みの国旗翻訳をアップデート後に自動リフレッシュします。',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.0': {
     summary:
       'ストア公開＆配布キット: Chrome Web Store / Firefox Add-ons / AMO ソース ZIP 再現パッケージャー、マニフェスト＆ `_locales` 検証、Firefox AMO `data_collection_permissions`、プライバシーポリシー＆ GitHub Pages、8言語ストア掲載文、およびプロモ画像自動生成 (`1280x800`, `440x280`, `1400x560`)。',

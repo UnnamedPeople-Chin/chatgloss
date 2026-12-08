@@ -34,7 +34,7 @@ Available for **Chrome / Edge / Brave / Arc / Vivaldi** and **Firefox Desktop (v
 ## Install & Load Locally
 
 ### From Source or GitHub Releases
-1. Download `chatgloss-chrome-v2.4.0.zip` or `chatgloss-firefox-v2.4.0.zip` from [GitHub Releases](https://github.com/UnnamedPeople-Chin/chatgloss/releases), or build locally:
+1. Download `chatgloss-chrome-v2.4.1.zip` or `chatgloss-firefox-v2.4.1.zip` from [GitHub Releases](https://github.com/UnnamedPeople-Chin/chatgloss/releases), or build locally:
    ```bash
    npm ci
    npm run build

@@ -9,6 +9,14 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 ### Planned (V2.5+)
 - Safari Web Extension wrapper and customizable per-site keyboard shortcuts.
 
+## [2.4.1] - 2026-12-08
+
+Prevents machine-translation hallucinations and country-flag swaps on Unicode flag emojis and subdivision tag sequences, with automatic cache invalidation for stale entries.
+
+### Fixed
+- **Flag Emoji & Unicode Tag Sequence Protection:** Masks subdivision tag flags (`🏴󠁧󠁢󠁥󠁮󠁧󠁿`, `🏴󠁧󠁢󠁳󠁣󠁴󠁿`, `🏴󠁧󠁢󠁷󠁬󠁳󠁿`), ZWJ flags (`🏴‍☠️`, `🏳️‍🌈`, `🏳️‍⚧️`), country flags (`🇬🇧`, `🇪🇸`, `🇮🇩`), standalone waving flags (`🏴`, `🏳️`), and stray Unicode tag codepoints (`U+E0020..U+E007F`) as `[[TGn]]` placeholders in `protectTokens` before sending text to translation providers, while leaving regular emojis intact and restoring fullwidth-bracket placeholders cleanly.
+- **Automatic Cache Key Bump (`v4:`):** Increments `makeCacheKey` from `v3:` to `v4:` so previously cached corrupted flag translations in IndexedDB refresh automatically after upgrading.
+
 ## [2.4.0] - 2026-12-08
 
 Store launch and distribution kit featuring reproducible Chrome Web Store and Firefox Add-ons ZIP packaging, manifest & `_locales` validation, Firefox AMO `data_collection_permissions`, Privacy Policy + GitHub Pages site, localized 8-language store listings, and automated promo graphics (`1280x800`, `440x280`, `1400x560`).

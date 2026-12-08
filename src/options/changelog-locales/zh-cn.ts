@@ -13,6 +13,25 @@ export const ZH_CN_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.1': {
+    summary:
+      '修复机器翻译在处理 Unicode 旗帜表情符号与地区标签序列时的幻觉和国旗替换错误，并自动失效旧缓存条目。',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: '旗帜表情符号与 Unicode 标签序列保护',
+            text: '在 `protectTokens` 发送文本到翻译引擎前，将地区标签旗帜（`🏴󠁧󠁢󠁥󠁮󠁧󠁿`、`🏴󠁧󠁢󠁳󠁣󠁴󠁿`、`🏴󠁧󠁢󠁷󠁬󠁳󠁿`）、ZWJ 旗帜（`🏴‍☠️`、`🏳️‍🌈`、`🏳️‍⚧️`）、国家旗帜（`🇬🇧`、`🇪🇸`、`🇮🇩`）、独立旗帜（`🏴`、`🏳️`）以及游离 Unicode 标签码位（`U+E0020..U+E007F`）保护为 `[[TGn]]` 占位符，同时保留普通表情符号并正确还原全角括号占位符。',
+          },
+          {
+            lead: '缓存键前缀自动升级 (`v4:`)',
+            text: '将 `makeCacheKey` 前缀从 `v3:` 升级到 `v4:`，升级后自动刷新 IndexedDB 中此前受污染的旗帜翻译缓存。',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.0': {
     summary:
       '商店上架与发行套件：提供可复现的 Chrome Web Store / Firefox Add-ons / AMO 源码 ZIP 打包器、清单与 `_locales` 校验、Firefox AMO `data_collection_permissions`、隐私政策与 GitHub Pages、8 种语言商店介绍及自动宣传图生成 (`1280x800`、`440x280`、`1400x560`)。',

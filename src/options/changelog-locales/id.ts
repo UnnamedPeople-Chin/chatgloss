@@ -13,6 +13,25 @@ export const ID_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.1': {
+    summary:
+      'Mencegah halusinasi terjemahan mesin dan tertukarnya emoji bendera negara pada emoji bendera Unicode maupun urutan tag subdivisi, sekaligus membatalkan cache lama secara otomatis.',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Proteksi Emoji Bendera & Urutan Tag Unicode',
+            text: 'Mengamankan bendera tag subdivisi (`🏴󠁧󠁢󠁥󠁮󠁧󠁿`, `🏴󠁧󠁢󠁳󠁣󠁴󠁿`, `🏴󠁧󠁢󠁷󠁬󠁳󠁿`), bendera ZWJ (`🏴‍☠️`, `🏳️‍🌈`, `🏳️‍⚧️`), bendera negara (`🇬🇧`, `🇪🇸`, `🇮🇩`), bendera tunggal (`🏴`, `🏳️`), dan karakter tag Unicode nyasar (`U+E0020..U+E007F`) sebagai placeholder `[[TGn]]` di `protectTokens` sebelum dikirim ke mesin terjemahan, sambil menjaga emoji biasa tetap utuh dan mengembalikan bracket fullwidth dengan bersih.',
+          },
+          {
+            lead: 'Pembaruan Prefix Cache Otomatis (`v4:`)',
+            text: 'Menaikkan versi kunci `makeCacheKey` dari `v3:` ke `v4:` agar hasil terjemahan bendera yang sempat korup di IndexedDB otomatis ter-refresh setelah upgrade.',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.0': {
     summary:
       'Paket rilis & distribusi toko resmi: generator arsip ZIP Chrome Web Store / Firefox Add-ons / source AMO, validasi manifest & `_locales`, `data_collection_permissions` Firefox AMO, Kebijakan Privasi + GitHub Pages, teks toko dalam 8 bahasa, serta aset promosi otomatis (`1280x800`, `440x280`, `1400x560`).',

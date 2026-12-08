@@ -13,6 +13,25 @@ export const PT_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.1': {
+    summary:
+      'Evita alucinacoes da traducao automatica e troca de bandeiras em emojis de bandeira Unicode e sequencias de tags de subdivisao, com invalidacao automatica do cache.',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Protecao de emojis de bandeira e sequencias de tags Unicode',
+            text: 'Protege bandeiras com tags (`🏴󠁧󠁢󠁥󠁮󠁧󠁿`, `🏴󠁧󠁢󠁳󠁣󠁴󠁿`, `🏴󠁧󠁢󠁷󠁬󠁳󠁿`), bandeiras ZWJ (`🏴‍☠️`, `🏳️‍🌈`, `🏳️‍⚧️`), bandeiras de paises (`🇬🇧`, `🇪🇸`, `🇮🇩`), bandeiras avulsas (`🏴`, `🏳️`) e caracteres de tag Unicode soltos (`U+E0020..U+E007F`) como marcadores `[[TGn]]` em `protectTokens` antes do envio aos provedores, preservando emojis comuns e restaurando colchetes de largura total.',
+          },
+          {
+            lead: 'Atualizacao automatica da chave de cache (`v4:`)',
+            text: 'Atualiza o prefixo de `makeCacheKey` de `v3:` para `v4:` para renovar automaticamente no IndexedDB traducoes antigas corrompidas apos a atualizacao.',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.0': {
     summary:
       'Kit de lancamento para lojas: empacotador reproduzivel para Chrome Web Store, Firefox Add-ons e codigo-fonte AMO, validacao de manifesto e `_locales`, permissoes de coleta do Firefox, Politica de Privacidade + GitHub Pages, textos em 8 idiomas e gerador de banners (`1280x800`, `440x280`, `1400x560`).',
