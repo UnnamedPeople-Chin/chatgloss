@@ -8,8 +8,10 @@ import {
   type ChatRule,
   type GlobalSettings,
   type GlossaryEntry,
+  type PillLayoutMap,
   type SecretSettings,
   type SiteId,
+  type SitePillLayout,
   type SourceFilter,
   type TargetLang,
   type UiLocale,
@@ -27,6 +29,7 @@ export const STORAGE_KEYS = {
   PEER_ALIASES: 'tgtr_peer_aliases_v2',
   DISMISSED_OFFERS: 'tgtr_dismissed_offers',
   CHAT_AVATARS: 'tgtr_chat_avatars_v1',
+  PILL_LAYOUT: 'tgtr_pill_layout_v1',
 } as const;
 
 const AVATAR_DATA_URL_RE = /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i;
@@ -648,6 +651,94 @@ export function onChatAvatarsChanged(callback: () => void): () => void {
   const api = getBrowserApi();
   return api.onStorageChanged((changes) => {
     if (STORAGE_KEYS.CHAT_AVATARS in changes) {
+      callback();
+    }
+  });
+}
+
+const VALID_SITE_IDS = new Set<SiteId>(['telegram', 'x', 'threads', 'discord', 'whatsapp']);
+
+function clampPillOffset(raw: unknown, fallback: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
+  return Math.min(4000, Math.max(12, Math.round(raw)));
+}
+
+export function sanitizeSitePillLayout(raw: unknown): SitePillLayout | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Record<string, unknown>;
+  const anchorX = rec.anchorX === 'left' || rec.anchorX === 'right' ? rec.anchorX : null;
+  const anchorY = rec.anchorY === 'top' || rec.anchorY === 'bottom' ? rec.anchorY : null;
+  if (!anchorX || !anchorY) return null;
+  if (typeof rec.offsetX !== 'number' || !Number.isFinite(rec.offsetX) || rec.offsetX < 0) {
+    return null;
+  }
+  if (typeof rec.offsetY !== 'number' || !Number.isFinite(rec.offsetY) || rec.offsetY < 0) {
+    return null;
+  }
+  return {
+    anchorX,
+    anchorY,
+    offsetX: clampPillOffset(rec.offsetX, 18),
+    offsetY: clampPillOffset(rec.offsetY, 64),
+    collapsed: Boolean(rec.collapsed),
+    customPosition: Boolean(rec.customPosition),
+  };
+}
+
+export async function getPillLayoutMap(): Promise<PillLayoutMap> {
+  const api = getBrowserApi();
+  try {
+    const raw = await api.storageLocal.get(STORAGE_KEYS.PILL_LAYOUT);
+    const val = raw[STORAGE_KEYS.PILL_LAYOUT];
+    if (!val || typeof val !== 'object') return {};
+    const out: PillLayoutMap = {};
+    for (const [k, entry] of Object.entries(val as Record<string, unknown>)) {
+      if (!VALID_SITE_IDS.has(k as SiteId)) continue;
+      const sanitized = sanitizeSitePillLayout(entry);
+      if (sanitized) out[k as SiteId] = sanitized;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export async function getSitePillLayout(siteId: SiteId): Promise<SitePillLayout | null> {
+  const map = await getPillLayoutMap();
+  return map[siteId] ?? null;
+}
+
+export async function saveSitePillLayout(siteId: SiteId, layout: SitePillLayout): Promise<void> {
+  if (!VALID_SITE_IDS.has(siteId)) return;
+  const sanitized = sanitizeSitePillLayout(layout);
+  if (!sanitized) return;
+  const api = getBrowserApi();
+  try {
+    const map = await getPillLayoutMap();
+    map[siteId] = sanitized;
+    await api.storageLocal.set({ [STORAGE_KEYS.PILL_LAYOUT]: map });
+  } catch {
+    // Non-critical UI preference; ignore storage errors.
+  }
+}
+
+export async function clearSitePillLayout(siteId: SiteId): Promise<void> {
+  if (!VALID_SITE_IDS.has(siteId)) return;
+  const api = getBrowserApi();
+  try {
+    const map = await getPillLayoutMap();
+    if (!(siteId in map)) return;
+    delete map[siteId];
+    await api.storageLocal.set({ [STORAGE_KEYS.PILL_LAYOUT]: map });
+  } catch {
+    // Non-critical UI preference; ignore storage errors.
+  }
+}
+
+export function onPillLayoutChanged(callback: () => void): () => void {
+  const api = getBrowserApi();
+  return api.onStorageChanged((changes) => {
+    if (STORAGE_KEYS.PILL_LAYOUT in changes) {
       callback();
     }
   });

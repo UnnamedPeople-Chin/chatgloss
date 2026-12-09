@@ -358,6 +358,10 @@ export const JA_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: '\u81ea\u52d5\u7ffb\u8a33\u306e\u63d0\u6848',
   pill_offer_enable_aria: '{lang} \u306b\u7ffb\u8a33',
   pill_offer_dismiss: '\u3053\u306e\u30c1\u30e3\u30c3\u30c8\u3067\u306f\u518d\u8868\u793a\u3057\u306a\u3044',
+  pill_drag_title: 'ドラッグして移動（ダブルクリックで位置をリセット）',
+  pill_drag_aria: 'ChatGloss ツールバーを移動します。ドラッグまたは矢印キーで移動、Home キーでリセットします。',
+  pill_minimize_title: 'ツールバーを折りたたむ',
+  pill_expand_title: 'ChatGloss ツールバーを展開',
 
   catchup_aria: 'ChatGloss Smart Catch-up \u8981\u7d04',
   catchup_title: 'Smart Catch-up',

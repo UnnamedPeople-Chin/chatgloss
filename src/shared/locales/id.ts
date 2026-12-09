@@ -358,6 +358,10 @@ export const ID_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: 'Tawaran terjemahan otomatis',
   pill_offer_enable_aria: 'Aktifkan terjemahan ke {lang}',
   pill_offer_dismiss: 'Jangan tawarkan lagi untuk chat ini',
+  pill_drag_title: 'Geser untuk memindahkan (klik ganda untuk reset posisi)',
+  pill_drag_aria: 'Pindahkan bilah ChatGloss. Geser atau pakai tombol panah; tekan Home untuk reset.',
+  pill_minimize_title: 'Kecilkan bilah',
+  pill_expand_title: 'Perbesar bilah ChatGloss',
 
   catchup_aria: 'Ringkasan Smart Catch-up ChatGloss',
   catchup_title: 'Smart Catch-up',

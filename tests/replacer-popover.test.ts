@@ -3,7 +3,13 @@ import { cloneSanitizedOriginal, extractCleanMessageText } from '../src/content/
 import { TelegramWebAAdapter } from '../src/content/adapters/telegram-web-a';
 import { TelegramWebKAdapter } from '../src/content/adapters/telegram-web-k';
 import { makeCacheKey, TranslationCache } from '../src/content/cache';
-import { FloatingChatPill } from '../src/content/chat-pill';
+import { CatchupPanel, computeCatchupPanelPosition } from '../src/content/catchup-panel';
+import {
+  computeDraggedPillLayout,
+  FloatingChatPill,
+  getDefaultSitePillLayout,
+  resolveEffectivePillLayout,
+} from '../src/content/chat-pill';
 import { OriginalHoverPopover } from '../src/content/hover-popover';
 import {
   isRecordIntact,
@@ -298,6 +304,201 @@ describe('in-place segment translation preserving custom animated emojis & hover
 
     pill.destroy();
     expect(document.getElementById('tgtr-chat-pill')).toBeNull();
+  });
+
+  it('FloatingChatPill applies per-site smart defaults, supports minimize/expand, pointer/keyboard drag, reset, and adaptive CatchupPanel opening', () => {
+    const prevW = window.innerWidth;
+    const prevH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+
+    try {
+      expect(getDefaultSitePillLayout('threads')).toEqual({
+        anchorX: 'right',
+        anchorY: 'bottom',
+        offsetX: 18,
+        offsetY: 76,
+        collapsed: false,
+        customPosition: false,
+      });
+      expect(getDefaultSitePillLayout('x')).toEqual({
+        anchorX: 'right',
+        anchorY: 'bottom',
+        offsetX: 80,
+        offsetY: 18,
+        collapsed: false,
+        customPosition: false,
+      });
+      expect(getDefaultSitePillLayout('telegram', 320)).toEqual({
+        anchorX: 'right',
+        anchorY: 'top',
+        offsetX: 320,
+        offsetY: 64,
+        collapsed: false,
+        customPosition: false,
+      });
+      expect(
+        resolveEffectivePillLayout({
+          siteId: 'telegram',
+          rightOffsetPx: 1400,
+          viewportWidth: 1280,
+          viewportHeight: 800,
+          pillWidth: 260,
+          pillHeight: 36,
+        }).offsetX,
+      ).toBe(1008);
+
+      const layoutEvents: Array<ReturnType<typeof getDefaultSitePillLayout> | null> = [];
+      const pill = new FloatingChatPill(
+        () => {},
+        () => {},
+        () => {},
+        (next) => layoutEvents.push(next),
+      );
+      pill.update({
+        visible: true,
+        dark: true,
+        targetLang: 'id',
+        siteId: 'threads',
+        chatTitle: 'Threads · Feed Mode',
+        brandLabel: 'CG · Threads',
+        autoOffer: { label: 'Bahasa asing terdeteksi' },
+      });
+
+      const host = document.getElementById('tgtr-chat-pill')!;
+      const dock = host.shadowRoot!.querySelector<HTMLElement>('.dock')!;
+      const wrap = host.shadowRoot!.querySelector<HTMLElement>('.wrap')!;
+      const brandBtn = host.shadowRoot!.querySelector<HTMLButtonElement>('button.brand')!;
+      const miniLang = host.shadowRoot!.querySelector<HTMLElement>('.mini-lang')!;
+      const collapseBtn = host.shadowRoot!.querySelector<HTMLButtonElement>('button.collapse-btn')!;
+
+      // Smart default on Threads docks at bottom-right clear of search panel & FABs
+      expect(dock.getAttribute('data-anchor-x')).toBe('right');
+      expect(dock.getAttribute('data-anchor-y')).toBe('bottom');
+      expect(dock.style.bottom).toBe('76px');
+      expect(dock.style.right).toBe('18px');
+
+      // Minimize collapses toolbar into compact CG + lang chip without marking customPosition
+      collapseBtn.click();
+      expect(wrap.getAttribute('data-collapsed')).toBe('true');
+      expect(collapseBtn.getAttribute('aria-expanded')).toBe('false');
+      expect(miniLang.hidden).toBe(false);
+      expect(miniLang.textContent).toBe('ID');
+      expect(layoutEvents.at(-1)).toMatchObject({
+        anchorX: 'right',
+        anchorY: 'bottom',
+        collapsed: true,
+        customPosition: false,
+      });
+
+      // Clicking collapsed brand handle expands back cleanly
+      brandBtn.click();
+      expect(wrap.getAttribute('data-collapsed')).toBe('false');
+      expect(collapseBtn.getAttribute('aria-expanded')).toBe('true');
+      expect(miniLang.hidden).toBe(true);
+      expect(layoutEvents.at(-1)).toBeNull();
+
+      // Pointer drag across to bottom-left quadrant snaps left/bottom and sets customPosition: true
+      vi.spyOn(dock, 'getBoundingClientRect').mockReturnValue({
+        left: 980,
+        top: 688,
+        width: 260,
+        height: 36,
+        right: 1240,
+        bottom: 724,
+        x: 980,
+        y: 688,
+        toJSON: () => ({}),
+      });
+      brandBtn.dispatchEvent(
+        new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 1000, clientY: 700 }) as unknown as PointerEvent,
+      );
+      window.dispatchEvent(
+        new MouseEvent('pointermove', { bubbles: true, clientX: 60, clientY: 710 }) as unknown as PointerEvent,
+      );
+      expect(dock.getAttribute('data-dragging')).toBe('true');
+      window.dispatchEvent(
+        new MouseEvent('pointerup', { bubbles: true, clientX: 60, clientY: 710 }) as unknown as PointerEvent,
+      );
+      expect(dock.getAttribute('data-dragging')).toBeNull();
+      expect(dock.getAttribute('data-anchor-x')).toBe('left');
+      expect(dock.getAttribute('data-anchor-y')).toBe('bottom');
+      expect(layoutEvents.at(-1)).toEqual({
+        anchorX: 'left',
+        anchorY: 'bottom',
+        offsetX: 40,
+        offsetY: 66,
+        collapsed: false,
+        customPosition: true,
+      });
+
+      // CatchupPanel adapts to bottom-left anchor and opens upward
+      const cu = new CatchupPanel({
+        onRefresh: () => {},
+        onClose: () => {},
+        onOpenSettings: () => {},
+      });
+      cu.update({
+        open: true,
+        dark: true,
+        targetLang: 'id',
+        anchor: pill.getAnchorForCatchup(),
+      });
+      const cuPanel = document
+        .getElementById('tgtr-catchup-panel')!
+        .shadowRoot!.querySelector<HTMLElement>('.panel')!;
+      expect(cuPanel.getAttribute('data-origin')).toBe('bottom-left');
+      expect(cuPanel.style.left).toBe('40px');
+      expect(cuPanel.style.bottom).toBe('110px');
+      expect(cuPanel.style.top).toBe('auto');
+
+      expect(
+        computeCatchupPanelPosition({
+          anchor: { anchorX: 'right', anchorY: 'top', offsetX: 20, offsetY: 64, pillHeight: 36 },
+          viewportWidth: 1280,
+          viewportHeight: 800,
+        }),
+      ).toEqual({
+        horizontalSide: 'right',
+        horizontalPx: 20,
+        verticalSide: 'top',
+        verticalPx: 108,
+        origin: 'top-right',
+      });
+
+      // Keyboard drag moves left/up cleanly, and Home resets to site smart default
+      brandBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      expect(layoutEvents.at(-1)?.customPosition).toBe(true);
+      brandBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      expect(layoutEvents.at(-1)).toBeNull();
+      expect(dock.getAttribute('data-anchor-x')).toBe('right');
+      expect(dock.getAttribute('data-anchor-y')).toBe('bottom');
+
+      // Drag helper sanity check
+      expect(
+        computeDraggedPillLayout({
+          left: -50,
+          top: -30,
+          pillWidth: 260,
+          pillHeight: 36,
+          viewportWidth: 1280,
+          viewportHeight: 800,
+        }),
+      ).toEqual({
+        anchorX: 'left',
+        anchorY: 'top',
+        offsetX: 12,
+        offsetY: 12,
+        collapsed: false,
+        customPosition: true,
+      });
+
+      cu.destroy();
+      pill.destroy();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: prevW });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevH });
+    }
   });
 
   it('translates compact reply quote in-place without adding a badge and shows Kutipan asli in hovercard', () => {

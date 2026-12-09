@@ -358,6 +358,10 @@ export const AR_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: '\u0627\u0642\u062a\u0631\u0627\u062d \u062a\u0631\u062c\u0645\u0629 \u062a\u0644\u0642\u0627\u0626\u064a\u0629',
   pill_offer_enable_aria: '\u062a\u0631\u062c\u0645\u0629 \u0625\u0644\u0649 {lang}',
   pill_offer_dismiss: '\u0639\u062f\u0645 \u0627\u0644\u0627\u0642\u062a\u0631\u0627\u062d \u0645\u062c\u062f\u062f\u0627\u064b \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629',
+  pill_drag_title: 'اسحب للنقل (نقر مزدوج لإعادة الضبط)',
+  pill_drag_aria: 'نقل شريط ChatGloss. اسحب أو استخدم مفاتيح الأسهم؛ اضغط Home لإعادة الضبط.',
+  pill_minimize_title: 'تصغير الشريط',
+  pill_expand_title: 'توسيع شريط ChatGloss',
 
   catchup_aria: '\u0645\u0644\u062e\u0635 Smart Catch-up \u0645\u0646 ChatGloss',
   catchup_title: 'Smart Catch-up',

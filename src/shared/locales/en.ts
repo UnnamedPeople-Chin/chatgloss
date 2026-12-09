@@ -356,6 +356,10 @@ export const EN_MESSAGES = {
   pill_offer_aria: 'Auto-translation suggestion',
   pill_offer_enable_aria: 'Translate to {lang}',
   pill_offer_dismiss: 'Do not suggest again for this chat',
+  pill_drag_title: 'Drag to move (double-click to reset position)',
+  pill_drag_aria: 'Move ChatGloss toolbar. Drag or use arrow keys; press Home to reset.',
+  pill_minimize_title: 'Minimize toolbar',
+  pill_expand_title: 'Expand ChatGloss toolbar',
 
   catchup_aria: 'ChatGloss Smart Catch-up Summary',
   catchup_title: 'Smart Catch-up',

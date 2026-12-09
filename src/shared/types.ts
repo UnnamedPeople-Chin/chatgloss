@@ -2,6 +2,19 @@ import type { ActiveTargetLang, TargetLang } from './languages';
 
 export type { ActiveTargetLang, TargetLang } from './languages';
 export type SiteId = 'telegram' | 'x' | 'threads' | 'discord' | 'whatsapp';
+export type PillAnchorX = 'left' | 'right';
+export type PillAnchorY = 'top' | 'bottom';
+
+export interface SitePillLayout {
+  anchorX: PillAnchorX;
+  anchorY: PillAnchorY;
+  offsetX: number;
+  offsetY: number;
+  collapsed?: boolean;
+  customPosition?: boolean;
+}
+
+export type PillLayoutMap = Partial<Record<SiteId, SitePillLayout>>;
 export type ResolvedUiLocale = 'en' | 'id' | 'es' | 'pt' | 'ar' | 'zh-CN' | 'ja' | 'ru';
 export type UiLocale = 'auto' | ResolvedUiLocale;
 export type TranslationTargetCode = ActiveTargetLang | (string & {});

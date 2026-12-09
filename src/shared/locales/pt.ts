@@ -358,6 +358,10 @@ export const PT_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: 'Sugest\u00e3o de tradu\u00e7\u00e3o autom\u00e1tica',
   pill_offer_enable_aria: 'Traduzir para {lang}',
   pill_offer_dismiss: 'N\u00e3o sugerir novamente neste chat',
+  pill_drag_title: 'Arraste para mover (clique duplo para redefinir)',
+  pill_drag_aria: 'Mover barra do ChatGloss. Arraste ou use as setas; pressione Home para redefinir.',
+  pill_minimize_title: 'Minimizar barra',
+  pill_expand_title: 'Expandir barra do ChatGloss',
 
   catchup_aria: 'Resumo Smart Catch-up do ChatGloss',
   catchup_title: 'Smart Catch-up',

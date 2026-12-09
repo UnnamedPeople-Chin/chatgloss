@@ -358,6 +358,10 @@ export const ZH_CN_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: '\u81ea\u52a8\u7ffb\u8bd1\u5efa\u8bae',
   pill_offer_enable_aria: '\u7ffb\u8bd1\u4e3a {lang}',
   pill_offer_dismiss: '\u6b64\u804a\u5929\u4e0d\u518d\u63d0\u793a',
+  pill_drag_title: '拖动移动位置（双击恢复默认）',
+  pill_drag_aria: '移动 ChatGloss 工具栏。拖动或使用方向键；按 Home 重置。',
+  pill_minimize_title: '收起工具栏',
+  pill_expand_title: '展开 ChatGloss 工具栏',
 
   catchup_aria: 'ChatGloss Smart Catch-up \u6458\u8981',
   catchup_title: 'Smart Catch-up',

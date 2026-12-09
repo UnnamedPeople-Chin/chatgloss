@@ -6,7 +6,70 @@ import {
   normalizeActiveTargetLang,
   normalizeQuickLangs,
 } from '../shared/languages';
-import type { ActiveTargetLang, AiAssistResponseMessage } from '../shared/types';
+import type { ActiveTargetLang, AiAssistResponseMessage, PillAnchorX, PillAnchorY } from '../shared/types';
+
+export interface CatchupAnchor {
+  anchorX: PillAnchorX;
+  anchorY: PillAnchorY;
+  offsetX: number;
+  offsetY: number;
+  pillHeight?: number;
+}
+
+export interface CatchupPanelComputedPosition {
+  horizontalSide: PillAnchorX;
+  horizontalPx: number;
+  verticalSide: PillAnchorY;
+  verticalPx: number;
+  origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+}
+
+export function computeCatchupPanelPosition(params: {
+  anchor?: CatchupAnchor;
+  rightOffsetPx?: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  panelWidth?: number;
+}): CatchupPanelComputedPosition {
+  const vw = params.viewportWidth > 0 ? params.viewportWidth : 1280;
+  const panelWidth =
+    params.panelWidth && params.panelWidth > 0
+      ? params.panelWidth
+      : Math.min(390, Math.max(240, vw - 24));
+  const maxOffsetX = Math.max(12, vw - panelWidth - 12);
+
+  if (!params.anchor) {
+    const rawRight =
+      typeof params.rightOffsetPx === 'number' && Number.isFinite(params.rightOffsetPx)
+        ? Math.round(params.rightOffsetPx)
+        : 18;
+    return {
+      horizontalSide: 'right',
+      horizontalPx: Math.min(maxOffsetX, Math.max(12, rawRight)),
+      verticalSide: 'top',
+      verticalPx: 108,
+      origin: 'top-right',
+    };
+  }
+
+  const { anchorX, anchorY, offsetX, offsetY } = params.anchor;
+  const pillHeight =
+    params.anchor.pillHeight && params.anchor.pillHeight > 0
+      ? Math.round(params.anchor.pillHeight)
+      : 36;
+  const horizontalPx = Math.min(maxOffsetX, Math.max(12, Math.round(offsetX)));
+  const vh = params.viewportHeight > 0 ? params.viewportHeight : 800;
+  const maxOffsetY = Math.max(12, vh - 160);
+  const verticalPx = Math.min(maxOffsetY, Math.max(12, Math.round(offsetY) + pillHeight + 8));
+
+  return {
+    horizontalSide: anchorX,
+    horizontalPx,
+    verticalSide: anchorY,
+    verticalPx,
+    origin: `${anchorY}-${anchorX}` as CatchupPanelComputedPosition['origin'],
+  };
+}
 
 const CATCHUP_ID = 'tgtr-catchup-panel';
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -50,8 +113,27 @@ const CATCHUP_CSS = `
 
 @media (prefers-reduced-motion: no-preference) {
   .panel {
-    transform: translate3d(0, -6px, 0) scale(0.975);
+    transform: translate3d(0, -6px, 0) scale(0.98);
   }
+  .panel[data-origin^="bottom"] {
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+}
+
+.panel[data-origin="top-right"] {
+  transform-origin: top right;
+}
+
+.panel[data-origin="top-left"] {
+  transform-origin: top left;
+}
+
+.panel[data-origin="bottom-right"] {
+  transform-origin: bottom right;
+}
+
+.panel[data-origin="bottom-left"] {
+  transform-origin: bottom left;
 }
 
 .panel[data-open="true"] {
@@ -64,7 +146,10 @@ const CATCHUP_CSS = `
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
     .panel[data-open="true"] {
-      transform: translate3d(0, -6px, 0) scale(0.975);
+      transform: translate3d(0, -6px, 0) scale(0.98);
+    }
+    .panel[data-open="true"][data-origin^="bottom"] {
+      transform: translate3d(0, 6px, 0) scale(0.98);
     }
   }
 }
@@ -337,6 +422,7 @@ export interface CatchupPanelState {
   targetLang?: ActiveTargetLang;
   quickLangs?: [ActiveTargetLang, ActiveTargetLang];
   rightOffsetPx?: number;
+  anchor?: CatchupAnchor;
   messageCount?: number;
   loading?: boolean;
   result?: AiAssistResponseMessage | null;
@@ -364,6 +450,8 @@ export class CatchupPanel {
   private currentCopyText = '';
   private currentLang: ActiveTargetLang = 'en';
   private renderedToggleSig = '';
+  private lastAnchor: CatchupAnchor | undefined;
+  private lastRightOffsetPx: number | undefined;
 
   private readonly boundKeyDown = (ev: KeyboardEvent): void => {
     if (ev.key === 'Escape' && this.isOpen()) {
@@ -376,6 +464,35 @@ export class CatchupPanel {
 
   isOpen(): boolean {
     return this.panel?.getAttribute('data-open') === 'true';
+  }
+
+  reposition(anchor?: CatchupAnchor, rightOffsetPx?: number): void {
+    if (anchor !== undefined) this.lastAnchor = anchor;
+    if (rightOffsetPx !== undefined) this.lastRightOffsetPx = rightOffsetPx;
+    if (!this.panel) return;
+    const measuredW = this.panel.getBoundingClientRect?.().width ?? 0;
+    const pos = computeCatchupPanelPosition({
+      anchor: this.lastAnchor,
+      rightOffsetPx: this.lastRightOffsetPx,
+      viewportWidth: typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280,
+      viewportHeight: typeof window !== 'undefined' ? window.innerHeight || 800 : 800,
+      panelWidth: measuredW > 0 ? measuredW : undefined,
+    });
+    this.panel.setAttribute('data-origin', pos.origin);
+    if (pos.horizontalSide === 'left') {
+      this.panel.style.left = `${pos.horizontalPx}px`;
+      this.panel.style.right = 'auto';
+    } else {
+      this.panel.style.right = `${pos.horizontalPx}px`;
+      this.panel.style.left = 'auto';
+    }
+    if (pos.verticalSide === 'bottom') {
+      this.panel.style.bottom = `${pos.verticalPx}px`;
+      this.panel.style.top = 'auto';
+    } else {
+      this.panel.style.top = `${pos.verticalPx}px`;
+      this.panel.style.bottom = 'auto';
+    }
   }
 
   private ensureMounted(): void {
@@ -576,11 +693,9 @@ export class CatchupPanel {
       this.closeBtn.setAttribute('aria-label', t('catchup_close_title'));
     }
 
-    if (typeof state.rightOffsetPx === 'number' && Number.isFinite(state.rightOffsetPx)) {
-      this.panel.style.right = `${Math.max(12, Math.round(state.rightOffsetPx))}px`;
-    } else {
-      this.panel.style.right = '18px';
-    }
+    this.lastAnchor = state.anchor;
+    this.lastRightOffsetPx = state.rightOffsetPx;
+    this.reposition(state.anchor, state.rightOffsetPx);
 
     if (typeof state.messageCount === 'number' && state.messageCount > 0) {
       this.countChip.hidden = false;

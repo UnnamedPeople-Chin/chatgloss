@@ -358,6 +358,10 @@ export const ES_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: 'Sugerencia de autotraducci\u00f3n',
   pill_offer_enable_aria: 'Traducir a {lang}',
   pill_offer_dismiss: 'No volver a sugerir en este chat',
+  pill_drag_title: 'Arrastra para mover (doble clic para restablecer)',
+  pill_drag_aria: 'Mover barra de ChatGloss. Arrastra o usa las flechas; pulsa Inicio para restablecer.',
+  pill_minimize_title: 'Minimizar barra',
+  pill_expand_title: 'Expandir barra de ChatGloss',
 
   catchup_aria: 'Resumen Smart Catch-up de ChatGloss',
   catchup_title: 'Smart Catch-up',

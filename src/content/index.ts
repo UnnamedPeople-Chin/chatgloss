@@ -4,6 +4,7 @@ import { hashText } from '../shared/hash';
 import { resolveUiLocale, setActiveUiLocale, t } from '../shared/i18n';
 import { normalizeActiveTargetLang, normalizeQuickLangs } from '../shared/languages';
 import {
+  clearSitePillLayout,
   dismissAutoOffer,
   getCacheEpoch,
   getChatRulesMap,
@@ -12,11 +13,14 @@ import {
   getGlobalSettings,
   getGlossaryEntries,
   getPeerAliasesMap,
+  getSitePillLayout,
   onExtensionSettingsChanged,
+  onPillLayoutChanged,
   saveChatAvatarsBatch,
   saveDiscussionParentLink,
   saveGlobalSettings,
   savePeerAlias,
+  saveSitePillLayout,
   setChatRule,
   type ChatRuleMap,
 } from '../shared/storage';
@@ -29,6 +33,7 @@ import {
   type GlobalSettings,
   type GlossaryEntry,
   type RuntimeMessage,
+  type SitePillLayout,
   type SourceFilter,
   type TargetLang,
   type TranslateRequestMessage,
@@ -182,6 +187,8 @@ export class TeleGlossController {
   private switchSettleTimer: number | null = null;
   private switchRecheckTimer: number | null = null;
   private unsubStorage: (() => void) | null = null;
+  private unsubPillLayout: (() => void) | null = null;
+  private pillLayout: SitePillLayout | null = null;
   private settingsChain: Promise<void> = Promise.resolve();
 
   private activeHeaderTitleEl: HTMLElement | null = null;
@@ -203,6 +210,9 @@ export class TeleGlossController {
 
   private readonly boundResize = (): void => {
     this.syncPill();
+    if (this.catchupPanel.isOpen()) {
+      this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+    }
     this.refreshInputOverlay();
   };
 
@@ -343,6 +353,17 @@ export class TeleGlossController {
       () => {
         void this.runSmartCatchup();
       },
+      (nextLayout) => {
+        this.pillLayout = nextLayout;
+        if (this.catchupPanel.isOpen()) {
+          this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+        }
+        if (nextLayout) {
+          void saveSitePillLayout(this.adapter.siteId, nextLayout);
+        } else {
+          void clearSitePillLayout(this.adapter.siteId);
+        }
+      },
     );
 
     this.catchupPanel = new CatchupPanel({
@@ -400,6 +421,16 @@ export class TeleGlossController {
 
     this.unsubStorage = onExtensionSettingsChanged(() => {
       this.settingsChain = this.settingsChain.then(() => this.handleSettingsChanged());
+    });
+    this.unsubPillLayout = onPillLayoutChanged(() => {
+      void getSitePillLayout(this.adapter.siteId).then((next) => {
+        if (this.destroyed) return;
+        this.pillLayout = next;
+        this.syncPill();
+        if (this.catchupPanel.isOpen()) {
+          this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+        }
+      });
     });
 
     window.addEventListener('hashchange', this.boundRouteCheck);
@@ -503,7 +534,7 @@ export class TeleGlossController {
   }
 
   private async reloadSettings(): Promise<void> {
-    const [settings, rules, glossary, dismissedOffers, epoch, links, aliases] = await Promise.all([
+    const [settings, rules, glossary, dismissedOffers, epoch, links, aliases, pillLayout] = await Promise.all([
       getGlobalSettings(),
       getChatRulesMap(),
       getGlossaryEntries(),
@@ -511,6 +542,7 @@ export class TeleGlossController {
       getCacheEpoch(),
       getDiscussionLinksMap(),
       getPeerAliasesMap(),
+      getSitePillLayout(this.adapter.siteId),
     ]);
     this.settings = settings;
     setActiveUiLocale(resolveUiLocale(settings.uiLocale));
@@ -521,6 +553,7 @@ export class TeleGlossController {
     this.discussionLinks = links;
     this.peerAliases = aliases;
     this.cache.setEpoch(epoch);
+    this.pillLayout = pillLayout;
   }
 
   private restoreActiveChatSurface(): void {
@@ -1004,6 +1037,8 @@ export class TeleGlossController {
       translating: this.activeTranslations > 0,
       autoOffer: showOffer,
       rightOffsetPx: this.computePillRightOffset(),
+      siteId: this.adapter.siteId,
+      layout: this.pillLayout,
     });
   }
 
@@ -1977,6 +2012,7 @@ export class TeleGlossController {
     if (!this.isSiteEnabled() || !this.activeChatKey || !this.isChatPanelOpen()) return;
     const dark = this.adapter.isDarkTheme();
     const rightOffsetPx = this.computePillRightOffset();
+    const anchor = this.pill.getAnchorForCatchup();
 
     let outLang: ActiveTargetLang;
     if (opts?.lang) {
@@ -2023,6 +2059,7 @@ export class TeleGlossController {
         targetLang: outLang,
         quickLangs: this.settings.quickLangs,
         rightOffsetPx,
+        anchor,
         messageCount: texts.length,
         loading: false,
         result: cached,
@@ -2037,6 +2074,7 @@ export class TeleGlossController {
       targetLang: outLang,
       quickLangs: this.settings.quickLangs,
       rightOffsetPx,
+      anchor,
       messageCount: texts.length,
       loading: true,
     });
@@ -2052,6 +2090,7 @@ export class TeleGlossController {
       targetLang: outLang,
       quickLangs: this.settings.quickLangs,
       rightOffsetPx,
+      anchor,
       messageCount: texts.length,
       loading: false,
       result: res,
@@ -2443,6 +2482,7 @@ export class TeleGlossController {
     this.lastSettledPeerId = null;
     this.lastInputSession = null;
     this.unsubStorage?.();
+    this.unsubPillLayout?.();
     window.removeEventListener('hashchange', this.boundRouteCheck);
     window.removeEventListener('popstate', this.boundRouteCheck);
     window.removeEventListener('resize', this.boundResize);

@@ -5,11 +5,15 @@ import { hashText } from '../shared/hash';
 import { getActiveUiLocale, resolveUiLocale, setActiveUiLocale, t } from '../shared/i18n';
 import { normalizeActiveTargetLang, normalizeLangBase, normalizeQuickLangs } from '../shared/languages';
 import {
+  clearSitePillLayout,
   getCacheEpoch,
   getGlobalSettings,
   getGlossaryEntries,
+  getSitePillLayout,
   onExtensionSettingsChanged,
+  onPillLayoutChanged,
   saveGlobalSettings,
+  saveSitePillLayout,
 } from '../shared/storage';
 import {
   DEFAULT_GLOBAL_SETTINGS,
@@ -19,6 +23,7 @@ import {
   type GlobalSettings,
   type GlossaryEntry,
   type RuntimeMessage,
+  type SitePillLayout,
   type TargetLang,
   type TranslateRequestMessage,
   type TranslateResponseMessage,
@@ -94,6 +99,8 @@ export class XFeedController {
     results: Partial<Record<ActiveTargetLang, AiAssistResponseMessage>>;
   } | null = null;
   private unsubStorage: (() => void) | null = null;
+  private unsubPillLayout: (() => void) | null = null;
+  private pillLayout: SitePillLayout | null = null;
   private settingsChain: Promise<void> = Promise.resolve();
 
   private readonly recordsByContainer = new WeakMap<HTMLElement, TranslatedRecord>();
@@ -129,6 +136,9 @@ export class XFeedController {
 
   private readonly boundResize = (): void => {
     this.syncPill();
+    if (this.catchupPanel.isOpen()) {
+      this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+    }
     this.refreshInputOverlay();
   };
 
@@ -289,6 +299,17 @@ export class XFeedController {
       () => {
         void this.runSmartCatchup();
       },
+      (nextLayout) => {
+        this.pillLayout = nextLayout;
+        if (this.catchupPanel.isOpen()) {
+          this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+        }
+        if (nextLayout) {
+          void saveSitePillLayout(this.adapter.siteId, nextLayout);
+        } else {
+          void clearSitePillLayout(this.adapter.siteId);
+        }
+      },
     );
 
     this.catchupPanel = new CatchupPanel({
@@ -384,6 +405,16 @@ export class XFeedController {
 
     this.unsubStorage = onExtensionSettingsChanged(() => {
       this.settingsChain = this.settingsChain.then(() => this.handleSettingsChanged());
+    });
+    this.unsubPillLayout = onPillLayoutChanged(() => {
+      void getSitePillLayout(this.adapter.siteId).then((next) => {
+        if (this.destroyed) return;
+        this.pillLayout = next;
+        this.syncPill();
+        if (this.catchupPanel.isOpen()) {
+          this.catchupPanel.reposition(this.pill.getAnchorForCatchup());
+        }
+      });
     });
 
     window.addEventListener('popstate', this.boundPopState);
@@ -489,16 +520,18 @@ export class XFeedController {
   }
 
   private async reloadSettings(): Promise<void> {
-    const [settings, glossary, epoch] = await Promise.all([
+    const [settings, glossary, epoch, pillLayout] = await Promise.all([
       getGlobalSettings(),
       getGlossaryEntries(),
       getCacheEpoch(),
+      getSitePillLayout(this.adapter.siteId),
     ]);
     this.settings = settings;
     setActiveUiLocale(resolveUiLocale(settings.uiLocale));
     this.glossaryEntries = glossary;
     this.glossarySig = computeGlossarySignature(glossary);
     this.cache.setEpoch(epoch);
+    this.pillLayout = pillLayout;
   }
 
   private async handleSettingsChanged(): Promise<void> {
@@ -575,6 +608,8 @@ export class XFeedController {
       showCatchup: show,
       translating: this.activeTranslations > 0,
       rightOffsetPx: 18,
+      siteId: this.adapter.siteId,
+      layout: this.pillLayout,
     });
   }
 
@@ -942,6 +977,7 @@ export class XFeedController {
   }): Promise<void> {
     if (!this.isSiteActive()) return;
     const dark = this.adapter.isDarkTheme();
+    const anchor = this.pill.getAnchorForCatchup();
 
     let outLang: ActiveTargetLang;
     if (opts?.lang) {
@@ -987,6 +1023,7 @@ export class XFeedController {
         targetLang: outLang,
         quickLangs: this.settings.quickLangs,
         rightOffsetPx: 18,
+        anchor,
         messageCount: texts.length,
         loading: false,
         result: cached,
@@ -1001,6 +1038,7 @@ export class XFeedController {
       targetLang: outLang,
       quickLangs: this.settings.quickLangs,
       rightOffsetPx: 18,
+      anchor,
       messageCount: texts.length,
       loading: true,
     });
@@ -1016,6 +1054,7 @@ export class XFeedController {
       targetLang: outLang,
       quickLangs: this.settings.quickLangs,
       rightOffsetPx: 18,
+      anchor,
       messageCount: texts.length,
       loading: false,
       result: res,
@@ -1268,6 +1307,7 @@ export class XFeedController {
     this.rootObserver?.disconnect();
     this.intersectionObserver?.disconnect();
     this.unsubStorage?.();
+    this.unsubPillLayout?.();
     window.removeEventListener('popstate', this.boundPopState);
     document.removeEventListener('scroll', this.boundScroll, { capture: true });
     window.removeEventListener('resize', this.boundResize);

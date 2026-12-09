@@ -5,6 +5,7 @@ import { computeGlossarySignature, resolveActiveGlossary } from '../src/shared/g
 import { getChatKeySiteId, hashText, normalizeChatKey } from '../src/shared/hash';
 import {
   bumpCacheEpoch,
+  clearSitePillLayout,
   createInMemoryStorageArea,
   deleteChatAvatar,
   deleteChatRule,
@@ -16,13 +17,17 @@ import {
   getDismissedAutoOffers,
   getGlobalSettings,
   getGlossaryEntries,
+  getPillLayoutMap,
   getSecretSettings,
+  getSitePillLayout,
   listChatRules,
   mergeChatRules,
   replaceAllChatRules,
+  sanitizeSitePillLayout,
   saveChatAvatarsBatch,
   saveGlobalSettings,
   saveSecretSettings,
+  saveSitePillLayout,
   setChatRule,
   STORAGE_KEYS,
   upsertGlossaryEntry,
@@ -427,5 +432,62 @@ describe('per-chat persistent storage', () => {
     await saveChatAvatarsBatch(bulk);
     const capped = await getChatAvatarsMap();
     expect(Object.keys(capped).length).toBeLessThanOrEqual(200);
+  });
+
+  it('persists per-site pill layout strictly in storage.local, sanitizes inputs, and clears cleanly', async () => {
+    const { api, syncStore, localStore } = makeFakeApi();
+    setBrowserApiForTests(api);
+
+    expect(sanitizeSitePillLayout({ anchorX: 'middle', anchorY: 'top', offsetX: 10, offsetY: 10 })).toBeNull();
+    expect(sanitizeSitePillLayout({ anchorX: 'left', anchorY: 'top', offsetX: -5, offsetY: 20 })).toBeNull();
+
+    await saveSitePillLayout('threads', {
+      anchorX: 'left',
+      anchorY: 'bottom',
+      offsetX: 2,
+      offsetY: 99,
+      collapsed: true,
+      customPosition: true,
+    });
+    await saveSitePillLayout('x', {
+      anchorX: 'right',
+      anchorY: 'top',
+      offsetX: 44,
+      offsetY: 28,
+      collapsed: false,
+      customPosition: true,
+    });
+
+    const threadsLayout = await getSitePillLayout('threads');
+    expect(threadsLayout).toEqual({
+      anchorX: 'left',
+      anchorY: 'bottom',
+      offsetX: 12,
+      offsetY: 99,
+      collapsed: true,
+      customPosition: true,
+    });
+    expect(await getSitePillLayout('x')).toEqual({
+      anchorX: 'right',
+      anchorY: 'top',
+      offsetX: 44,
+      offsetY: 28,
+      collapsed: false,
+      customPosition: true,
+    });
+    expect(await getSitePillLayout('telegram')).toBeNull();
+
+    const map = await getPillLayoutMap();
+    expect(Object.keys(map).sort()).toEqual(['threads', 'x']);
+
+    // Never leaks into storage.sync or JSON backups
+    expect((await syncStore.get(STORAGE_KEYS.PILL_LAYOUT))[STORAGE_KEYS.PILL_LAYOUT]).toBeUndefined();
+    expect((await localStore.get(STORAGE_KEYS.PILL_LAYOUT))[STORAGE_KEYS.PILL_LAYOUT]).toBeDefined();
+    const backup = buildBackupPayload(DEFAULT_GLOBAL_SETTINGS, [], []);
+    expect(JSON.stringify(backup)).not.toContain('tgtr_pill_layout_v1');
+
+    await clearSitePillLayout('threads');
+    expect(await getSitePillLayout('threads')).toBeNull();
+    expect(await getSitePillLayout('x')).not.toBeNull();
   });
 });

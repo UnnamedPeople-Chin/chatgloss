@@ -358,6 +358,10 @@ export const RU_MESSAGES: Record<I18nKey, string> = {
   pill_offer_aria: '\u041f\u0440\u0435\u0434\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0430\u0432\u0442\u043e\u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0430',
   pill_offer_enable_aria: '\u041f\u0435\u0440\u0435\u0432\u0435\u0441\u0442\u0438 \u043d\u0430 {lang}',
   pill_offer_dismiss: '\u0411\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u0440\u0435\u0434\u043b\u0430\u0433\u0430\u0442\u044c \u0432 \u044d\u0442\u043e\u043c \u0447\u0430\u0442\u0435',
+  pill_drag_title: 'Перетащите для перемещения (двойной клик для сброса)',
+  pill_drag_aria: 'Переместить панель ChatGloss. Перетащите или используйте стрелки; Home сбрасывает позицию.',
+  pill_minimize_title: 'Свернуть панель',
+  pill_expand_title: 'Развернуть панель ChatGloss',
 
   catchup_aria: '\u0421\u0432\u043e\u0434\u043a\u0430 Smart Catch-up ChatGloss',
   catchup_title: 'Smart Catch-up',
