@@ -13,6 +13,29 @@ export const JA_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.2': {
+    summary:
+      'サイト別スマート初期配置と位置保存に対応したドラッグ移動フローティングバー、ワンクリックの最小化/展開チップ、および Auto-Offer / Smart Catch-up の適応展開方向を追加しました。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'サイト別のスマート初期配置',
+            text: '各プラットフォームの主要UIを避けて配置します（Threads は検索やボタンを避けた右下、X はトレンドや Grok/DM ボタン左側の右下、Telegram/WhatsApp/Discord は右上）。',
+          },
+          {
+            lead: 'サイト別永続ドラッグ＆キーボード移動',
+            text: '`CG` グリップをドラッグして四隅へスナップし `storage.local` にサイト別保存（同一サイトタブ間で同期）、ダブルクリックまたは `Home` で初期化、矢印キーや `Enter` 操作にも対応します。',
+          },
+          {
+            lead: '最小化チップ＆適応型オーバーレイ',
+            text: 'いつでも `CG` + 言語のコンパクトチップに折りたため、Auto-Offer と Smart Catch-up パネルはツールバー位置に応じて上下・左右へ見切れず展開します。',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.1': {
     summary:
       'Unicode 国旗・地域タグ絵文字における機械翻訳のハルシネーションや国旗の誤置換を防止し、古いキャッシュを自動的に無効化します。',

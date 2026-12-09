@@ -13,6 +13,29 @@ export const ES_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.2': {
+    summary:
+      'Barra flotante arrastrable con ubicaciones inteligentes por sitio y posiciones guardadas, modo compacto en un clic y direccion adaptativa para Auto-Offer y Smart Catch-up.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Ubicacion inteligente por sitio',
+            text: 'Coloca la barra flotante sin tapar elementos clave en cada plataforma (Threads abajo-derecha libre de busqueda y botones, X abajo-derecha libre de tendencias y botones Grok/DM, y Telegram/WhatsApp/Discord arriba-derecha evitando barras laterales).',
+          },
+          {
+            lead: 'Barra arrastrable persistente y control con teclado',
+            text: 'Arrastra desde el agarre `CG` para acoplar y guardar la esquina preferida por sitio en `storage.local` (sincronizada entre pestanas), haz doble clic o pulsa `Home` para restablecer, y usa flechas o `Enter` con teclado.',
+          },
+          {
+            lead: 'Chip compacto y paneles adaptativos',
+            text: 'Minimiza la barra a un chip `CG` con idioma activo en un clic, mientras Auto-Offer y Smart Catch-up se abren automaticamente hacia arriba o lateralmente dentro del viewport.',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.1': {
     summary:
       'Evita alucinaciones de traduccion automatica e intercambio de banderas en emojis de banderas Unicode y secuencias de etiquetas de subdivision, con invalidacion automatica de cache.',

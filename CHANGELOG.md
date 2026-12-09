@@ -9,6 +9,15 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 ### Planned (V2.5+)
 - Safari Web Extension wrapper and customizable per-site keyboard shortcuts.
 
+## [2.4.2] - 2026-12-09
+
+Draggable floating toolbar with per-site smart defaults and saved positions, one-click minimize/expand chip mode, and adaptive Auto-Offer and Smart Catch-up opening direction.
+
+### Added
+- **Per-Site Smart Toolbar Defaults:** Places the floating toolbar cleanly out of the way on each platform (Threads bottom-right clear of Search and compose actions, X bottom-right clear of Trending and Grok/DM buttons, and Telegram/WhatsApp/Discord top-right avoiding active sidebars).
+- **Draggable Toolbar with Per-Site Persistence & Keyboard Control:** Drag from the `CG` grip handle to snap and save preferred corner offsets per site in `storage.local` (synced across tabs of the same site), double-click or press `Home` to reset, and use Arrow keys / `Enter` for full keyboard repositioning.
+- **Minimize/Expand Chip & Adaptive Overlays:** Collapse the toolbar into a compact `CG` + active language chip anytime, with Auto-Offer cards and the Smart Catch-up panel automatically opening upward or left/right to stay cleanly inside the viewport.
+
 ## [2.4.1] - 2026-12-08
 
 Prevents machine-translation hallucinations and country-flag swaps on Unicode flag emojis and subdivision tag sequences, with automatic cache invalidation for stale entries.

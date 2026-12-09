@@ -13,6 +13,29 @@ export const ID_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.2': {
+    summary:
+      'Toolbar melayang yang bisa digeser dengan posisi default pintar dan simpan otomatis per situs, mode minimize/expand satu klik menjadi chip ringkas, serta arah buka Auto-Offer dan Smart Catch-up yang adaptif.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Posisi Default Pintar per Situs',
+            text: 'Menempatkan bilah melayang di area aman tiap platform (Threads kanan-bawah bebas panel Search & tombol tulis, X kanan-bawah bebas Trending & tombol Grok/DM, serta Telegram/WhatsApp/Discord kanan-atas menghindari sidebar aktif).',
+          },
+          {
+            lead: 'Drag Bebas dengan Simpan per Situs & Kontrol Keyboard',
+            text: 'Tarik dari pegangan grip `CG` untuk menempelkan dan menyimpan posisi sudut per situs di `storage.local` (tersinkron lintas tab situs yang sama), klik ganda atau tekan `Home` untuk reset, dan pakai tombol panah / `Enter` lewat keyboard.',
+          },
+          {
+            lead: 'Chip Minimize/Expand & Overlay Adaptif',
+            text: 'Kecilkan bilah menjadi chip mungil `CG` + kode bahasa aktif kapan saja, sementara kartu Auto-Offer dan panel Smart Catch-up otomatis membuka ke atas atau kiri/kanan agar selalu muat rapi di layar.',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.1': {
     summary:
       'Mencegah halusinasi terjemahan mesin dan tertukarnya emoji bendera negara pada emoji bendera Unicode maupun urutan tag subdivisi, sekaligus membatalkan cache lama secara otomatis.',

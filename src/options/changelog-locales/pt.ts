@@ -13,6 +13,29 @@ export const PT_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.2': {
+    summary:
+      'Barra flutuante arrastavel com posicoes inteligentes por site e preferencias salvas, modo compacto em um clique e abertura adaptativa para Auto-Offer e Smart Catch-up.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Posicoes padrao inteligentes por plataforma',
+            text: 'Posiciona a barra longe de areas criticas em cada site (Threads no canto inferior direito livre de busca e acoes, X no canto inferior direito ao lado dos botoes Grok/DM, e Telegram/WhatsApp/Discord no topo direito).',
+          },
+          {
+            lead: 'Barra arrastavel salva por site e controle por teclado',
+            text: 'Arraste pela alca `CG` para fixar e salvar os deslocamentos no `storage.local` por site (sincronizados entre abas), clique duas vezes ou pressione `Home` para redefinir, e use setas ou `Enter` no teclado.',
+          },
+          {
+            lead: 'Chip minimizavel e paineis adaptativos',
+            text: 'Recolha a barra em um chip compacto `CG` + idioma ativo quando quiser, com Auto-Offer e Smart Catch-up abrindo automaticamente para cima ou para os lados dentro da tela.',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.1': {
     summary:
       'Evita alucinacoes da traducao automatica e troca de bandeiras em emojis de bandeira Unicode e sequencias de tags de subdivisao, com invalidacao automatica do cache.',

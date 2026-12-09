@@ -13,6 +13,29 @@ export const ZH_CN_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.4.2': {
+    summary:
+      '可自由拖动并按站点智能预设和记忆位置的悬浮工具栏、一键折叠展开胶囊模式，以及自适应打开方向的 Auto-Offer 与 Smart Catch-up 面板。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: '按站点智能默认定位',
+            text: '自动避开各平台核心交互区域（Threads 右下角避开搜索框与按钮，X 右下角避开趋势栏与 Grok/DM 按钮，Telegram/WhatsApp/Discord 右上角避开侧栏）。',
+          },
+          {
+            lead: '自由拖动、独立持久化与键盘移动',
+            text: '拖动 `CG` 握把自动吸附并按站点保存偏移到 `storage.local`（同站点跨标签同步），双击或按 `Home` 恢复默认，支持方向键与 `Enter` 完整键盘移动。',
+          },
+          {
+            lead: '折叠迷你胶囊与自适应弹出方向',
+            text: '可随时折叠为 `CG` + 当前语言迷你胶囊，Auto-Offer 卡片与 Smart Catch-up 摘要面板会随悬浮栏所在边角自动向上或左右方向展开。',
+          },
+        ],
+      },
+    ],
+  },
   '2.4.1': {
     summary:
       '修复机器翻译在处理 Unicode 旗帜表情符号与地区标签序列时的幻觉和国旗替换错误，并自动失效旧缓存条目。',
