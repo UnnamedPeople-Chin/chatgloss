@@ -22,7 +22,7 @@ export function makeCacheKey(
   segmentCount = 1,
   glossarySig = '',
 ): string {
-  return `v6:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
+  return `v7:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
 }
 
 /** Decoded segments are cached as JSON because the spacing inside a sentence matters. */

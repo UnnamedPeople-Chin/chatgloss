@@ -118,6 +118,8 @@ function normalizeTitleCore(raw: string): string {
     .toLowerCase();
 }
 
+const COMPLETION_DELAYS_MS = [10_000, 45_000];
+
 export class TeleGlossController {
   private settings: GlobalSettings = { ...DEFAULT_GLOBAL_SETTINGS };
   private rules: ChatRuleMap = {};
@@ -206,6 +208,8 @@ export class TeleGlossController {
   private readonly recordsByContainer = new WeakMap<HTMLElement, TranslatedRecord>();
   private readonly inFlightByContainer = new WeakMap<HTMLElement, string>();
   private readonly observedBubbles = new WeakSet<HTMLElement>();
+  private readonly completionTries = new WeakMap<HTMLElement, { hash: string; count: number }>();
+  private readonly completionDue = new WeakSet<HTMLElement>();
   private translatedCount = 0;
   private activeTranslations = 0;
 
@@ -1574,6 +1578,28 @@ export class TeleGlossController {
     this.scanActiveChrome();
   }
 
+  /** Translates a message again later when part of it stayed foreign because a request failed. */
+  private scheduleCompletion(
+    msg: ExtractedMessage,
+    hash: string,
+    override?: Parameters<TeleGlossController['processMessage']>[2],
+  ): void {
+    const { textContainer } = msg;
+    const last = this.completionTries.get(textContainer);
+    const count = last?.hash === hash ? last.count + 1 : 1;
+    if (count > COMPLETION_DELAYS_MS.length) return;
+    this.completionTries.set(textContainer, { hash, count });
+    const isSidebar = override?.nonceKind === 'sidebar';
+    const currentNonce = () => (isSidebar ? this.sidebarNonce : this.sessionNonce);
+    const nonce = currentNonce();
+    window.setTimeout(() => {
+      const rec = this.recordsByContainer.get(textContainer);
+      if (nonce !== currentNonce() || !textContainer.isConnected || rec?.hash !== hash || rec.peekingOriginal) return;
+      this.completionDue.add(textContainer);
+      void this.processMessage(msg, false, override);
+    }, COMPLETION_DELAYS_MS[count - 1]);
+  }
+
   private async processMessage(
     msg: ExtractedMessage,
     forceRetry = false,
@@ -1595,8 +1621,10 @@ export class TeleGlossController {
     const { textContainer } = msg;
     const existingRecord = this.recordsByContainer.get(textContainer);
 
+    const completing = this.completionDue.delete(textContainer);
     if (!forceRetry && existingRecord && isRecordIntact(existingRecord)) {
       if (
+        !completing &&
         existingRecord.targetLang === targetLang &&
         (isCompact || existingRecord.displayMode === this.settings.displayMode)
       ) {
@@ -1719,6 +1747,7 @@ export class TeleGlossController {
       const partial = decodeSegmentsPartially(res.translatedText, segments);
       const missing = segments.filter((_, i) => partial[i] === undefined);
       let detectedSourceLang = res.detectedSourceLang;
+      let incomplete = Boolean(res.incomplete);
 
       if (missing.length > 0) {
         if (missing.length <= 48) {
@@ -1734,6 +1763,7 @@ export class TeleGlossController {
           );
           if (!fallback) return;
           fillFromFlatTranslation(segments, partial, missing, fallback.decoded);
+          incomplete ||= fallback.incomplete;
           if (missing.length === segments.length) detectedSourceLang = fallback.detectedSourceLang;
         } else {
           if (!isCompact) {
@@ -1749,12 +1779,16 @@ export class TeleGlossController {
       }
 
       const decoded = partial as string[];
-      await this.cache.set({
-        key: cacheKey,
-        translatedText: packSegments(decoded),
-        detectedSourceLang,
-        provider: res.provider,
-      });
+      if (incomplete) {
+        this.scheduleCompletion(msg, hash, override);
+      } else {
+        await this.cache.set({
+          key: cacheKey,
+          translatedText: packSegments(decoded),
+          detectedSourceLang,
+          provider: res.provider,
+        });
+      }
 
       this.applyResult(
         msg,
@@ -1810,11 +1844,12 @@ export class TeleGlossController {
       nonceKind: 'chat' | 'sidebar';
       chatKeys?: string[];
     },
-  ): Promise<{ decoded: string[]; detectedSourceLang: string } | null> {
+  ): Promise<{ decoded: string[]; detectedSourceLang: string; incomplete: boolean } | null> {
     const CHUNK_SIZE = 6;
     const isCompact = isCompactSurface(msg);
     const allDecoded: string[] = [];
     let detectedSourceLang = 'auto';
+    let incomplete = false;
 
     for (let start = 0; start < segments.length; start += CHUNK_SIZE) {
       const chunk = segments.slice(start, start + CHUNK_SIZE);
@@ -1830,6 +1865,7 @@ export class TeleGlossController {
           override,
         );
         if (!single) return null;
+        incomplete ||= single.incomplete;
         allDecoded.push(...single.decoded);
         if (single.detectedSourceLang !== 'auto') detectedSourceLang = single.detectedSourceLang;
         continue;
@@ -1861,6 +1897,7 @@ export class TeleGlossController {
 
       const chunkDecoded = decodeTranslatedSegments(chunkRes.translatedText, chunk.length);
       if (chunkDecoded) {
+        incomplete ||= Boolean(chunkRes.incomplete);
         allDecoded.push(...chunkDecoded);
       } else {
         const singleFallback = await this.translateSegmentsIndividually(
@@ -1874,6 +1911,7 @@ export class TeleGlossController {
           override,
         );
         if (!singleFallback) return null;
+        incomplete ||= singleFallback.incomplete;
         allDecoded.push(...singleFallback.decoded);
         if (singleFallback.detectedSourceLang !== 'auto') {
           detectedSourceLang = singleFallback.detectedSourceLang;
@@ -1881,7 +1919,7 @@ export class TeleGlossController {
       }
     }
 
-    return { decoded: allDecoded, detectedSourceLang };
+    return { decoded: allDecoded, detectedSourceLang, incomplete };
   }
 
   private async translateSegmentsIndividually(
@@ -1898,11 +1936,12 @@ export class TeleGlossController {
       nonceKind: 'chat' | 'sidebar';
       chatKeys?: string[];
     },
-  ): Promise<{ decoded: string[]; detectedSourceLang: string } | null> {
+  ): Promise<{ decoded: string[]; detectedSourceLang: string; incomplete: boolean } | null> {
     const isCompact = isCompactSurface(msg);
     const uniqueCores = [...new Set(segments.map((s) => s.core))];
     const translatedMap = new Map<string, string>();
     let detectedSourceLang = 'auto';
+    let incomplete = false;
 
     for (const core of uniqueCores) {
       const res = await getBrowserApi().sendMessage<TranslateResponseMessage>({
@@ -1924,6 +1963,7 @@ export class TeleGlossController {
         }
         return null;
       }
+      incomplete ||= Boolean(res.incomplete);
       translatedMap.set(core, res.translatedText.trim() || core);
       if (res.detectedSourceLang && res.detectedSourceLang !== 'auto') {
         detectedSourceLang = res.detectedSourceLang;
@@ -1933,6 +1973,7 @@ export class TeleGlossController {
     return {
       decoded: segments.map((s) => translatedMap.get(s.core) ?? s.core),
       detectedSourceLang,
+      incomplete,
     };
   }
 

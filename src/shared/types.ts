@@ -150,6 +150,8 @@ export interface TranslateSuccessResponse {
   translatedText: string;
   detectedSourceLang: string;
   provider: ProviderId;
+  /** Part of the text is still in its source language; show it, but do not cache it. */
+  incomplete?: boolean;
 }
 
 export interface TranslateErrorResponse {

@@ -159,38 +159,52 @@ describe('mixed-script posts and file names', () => {
     expect(restoreTokens(maskedText, tokens)).toBe(src);
   });
 
-  it('re-requests Cyrillic runs that Google left behind in an English-detected post', async () => {
+  it('sends lines with leftover Russian again as a whole, named as Russian', async () => {
     const seen: string[] = [];
+    const langs: string[] = [];
     const fetchImpl = vi.fn(async (url: string | URL | Request) => {
       const q = new URL(String(url)).searchParams.get('q')!;
       seen.push(q);
-      const reply = seen.length === 1 ? '⟦0⟧ TEMPEL KE сюда\n⟦1⟧ dan посмотреть видос, в коментах!' : 'sini\ntonton videonya, di komentar';
+      langs.push(new URL(String(url)).searchParams.get('sl')!);
+      const reply = seen.length === 1 ? '⟦0⟧ PASTE TO сюда\n⟦1⟧ halo\n⟦2⟧ dan посмотреть видос, в коментах!' : '⟦0⟧ TEMPEL KE sini\n⟦2⟧ dan tonton videonya, di komentar!';
       return new Response(JSON.stringify([[[reply, q]], null, seen.length === 1 ? 'en' : 'ru']));
     }) as unknown as typeof fetch;
     const res = await translateWithGoogleFree({
-      text: '⟦0⟧ PASTE TO сюда\n⟦1⟧ и посмотреть видос, в коментах!',
+      text: '⟦0⟧ PASTE TO сюда\n⟦1⟧ hello\n⟦2⟧ и посмотреть видос, в коментах!',
       targetLang: 'id',
       settings: DEFAULT_GLOBAL_SETTINGS,
       apiKey: '',
       fetchImpl,
     });
-    expect(seen[1]).toBe('сюда\nпосмотреть видос, в коментах');
-    expect(res.translatedText).toBe('⟦0⟧ TEMPEL KE sini\n⟦1⟧ dan tonton videonya, di komentar!');
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toBe('⟦0⟧ PASTE TO сюда\n⟦2⟧ и посмотреть видос, в коментах!');
+    expect(langs).toEqual(['auto', 'ru']);
+    expect(res.translatedText).toBe('⟦0⟧ TEMPEL KE sini\n⟦1⟧ halo\n⟦2⟧ dan tonton videonya, di komentar!');
+    expect(res.incomplete).toBeUndefined();
     expect(res.detectedSourceLang).toBe('en');
   });
 
-  it('keeps the first result when the second pass fails, and skips it for non-Latin targets', async () => {
+  it('replaces only the phrase when the whole line comes back with broken tags', async () => {
+    const replies = ['⟦0⟧ halo <a1>сюда</a1>', '⟦0⟧ halo sini', 'sini'];
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[[replies.shift(), '']], null, 'en']))) as unknown as typeof fetch;
+    const res = await translateWithGoogleFree({
+      text: '⟦0⟧ hello <a1>сюда</a1>', targetLang: 'id', settings: DEFAULT_GLOBAL_SETTINGS, apiKey: '', fetchImpl,
+    });
+    expect(res.translatedText).toBe('⟦0⟧ halo <a1>sini</a1>');
+  });
+
+  it('retries a failed second pass, then reports the text as incomplete; skips non-Latin targets', async () => {
     let calls = 0;
     const fetchImpl = vi.fn(async () => {
       calls++;
-      if (calls === 2) return new Response('busy', { status: 429 });
+      if (calls === 2 || calls === 3) return new Response('busy', { status: 429 });
       return new Response(JSON.stringify([[['PASTE KE сюда', '']], null, 'en']));
     }) as unknown as typeof fetch;
     const base = { text: 'PASTE TO сюда', settings: DEFAULT_GLOBAL_SETTINGS, apiKey: '', fetchImpl };
-    expect((await translateWithGoogleFree({ ...base, targetLang: 'id' })).translatedText).toBe('PASTE KE сюда');
-    expect(calls).toBe(2);
+    const res = await translateWithGoogleFree({ ...base, targetLang: 'id' });
+    expect([res.translatedText, res.incomplete, calls]).toEqual(['PASTE KE сюда', true, 3]);
     await translateWithGoogleFree({ ...base, targetLang: 'ru' });
-    expect(calls).toBe(3);
+    expect(calls).toBe(4);
   });
 });
 
@@ -198,13 +212,15 @@ describe('controller on document posts', () => {
   let controller: TeleGlossController | undefined;
   let requests: string[];
   let reply: (text: string) => string;
+  let isIncomplete: () => boolean;
 
   beforeEach(() => {
     requests = [];
+    isIncomplete = () => false;
     const send = vi.fn(async (msg: unknown): Promise<TranslateResponseMessage> => {
       const req = msg as TranslateRequestMessage;
       requests.push(req.text);
-      return { ok: true, translatedText: reply(req.text), detectedSourceLang: 'ru', provider: 'google-free' };
+      return { ok: true, translatedText: reply(req.text), detectedSourceLang: 'ru', provider: 'google-free', incomplete: isIncomplete() };
     });
     setBrowserApiForTests({
       storageSync: createInMemoryStorageArea(),
@@ -250,6 +266,35 @@ describe('controller on document posts', () => {
     await new Promise((r) => setTimeout(r, 120));
     expect(cap.textContent).toContain('Langganan bot ini');
     expect(requests.length).toBe(before);
+  });
+
+  it('translates an incomplete message again later instead of caching it', async () => {
+    document.body.innerHTML = chat(documentBubble('10', [{ mid: '10', name: 'a.md', caption: 'PASTE TO сюда' }]));
+    let done = false;
+    reply = () => (done ? 'TEMPEL KE sini' : 'PASTE KE сюда');
+    isIncomplete = () => !done;
+    await setChatRule('#-100777', { title: 'prompts', targetLang: 'id' });
+    const timers: Array<() => void> = [];
+    const realSetTimeout = window.setTimeout.bind(window);
+    const spy = vi.spyOn(window, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+      if (ms === 10_000) timers.push(fn);
+      else return realSetTimeout(fn, ms);
+      return 0;
+    }) as never);
+    controller = new TeleGlossController(new TelegramWebKAdapter());
+    await controller.start();
+    await new Promise((r) => setTimeout(r, 250));
+    const cap = document.querySelector('.document-message')!;
+    expect(cap.textContent).toContain('PASTE KE сюда');
+    expect(timers).toHaveLength(1);
+
+    done = true;
+    timers[0]!();
+    await new Promise((r) => setTimeout(r, 120));
+    spy.mockRestore();
+    expect(cap.textContent).toContain('TEMPEL KE sini');
+    await controller.updateActiveChatLanguage('off');
+    expect(cap.innerHTML).toBe('PASTE TO сюда');
   });
 
   it('retries only the broken sentence, piece by piece, when tags are lost', async () => {

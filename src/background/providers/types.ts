@@ -15,6 +15,8 @@ export interface ProviderTranslateOutput {
   translatedText: string;
   detectedSourceLang: string;
   provider: ProviderId;
+  /** Part of the text is still in its source language because a request failed; do not cache. */
+  incomplete?: boolean;
 }
 
 export class ProviderError extends Error {

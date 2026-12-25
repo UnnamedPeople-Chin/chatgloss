@@ -1058,6 +1058,7 @@ export class XFeedController {
       }
 
       const partial = decodeSegmentsPartially(res.translatedText, segments);
+      let incomplete = Boolean(res.incomplete);
       const missing = segments.filter((_, i) => partial[i] === undefined);
       if (missing.some((seg) => seg.inline)) {
         const retry = await getBrowserApi().sendMessage<TranslateResponseMessage>({
@@ -1065,6 +1066,7 @@ export class XFeedController {
           text: encodeSegmentsForTranslation(missing, true),
         });
         if (nonce !== this.sessionNonce || !textContainer.isConnected) return;
+        if (retry?.ok) incomplete ||= Boolean(retry.incomplete);
         const pieces = retry?.ok ? decodeTranslatedSegments(retry.translatedText, missing.length) : null;
         if (pieces) fillFromFlatTranslation(segments, partial, missing, pieces);
       }
@@ -1081,12 +1083,14 @@ export class XFeedController {
       }
 
       this.failedSigByContainer.delete(textContainer);
-      await this.cache.set({
-        key: cacheKey,
-        translatedText: packSegments(decoded),
-        detectedSourceLang: res.detectedSourceLang,
-        provider: res.provider,
-      });
+      if (!incomplete) {
+        await this.cache.set({
+          key: cacheKey,
+          translatedText: packSegments(decoded),
+          detectedSourceLang: res.detectedSourceLang,
+          provider: res.provider,
+        });
+      }
       applyDecoded(decoded, res.detectedSourceLang);
     } catch (err) {
       if (nonce !== this.sessionNonce || !textContainer.isConnected) return;

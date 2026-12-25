@@ -111,7 +111,7 @@ describe('leftover pass', () => {
     );
   });
 
-  it('does not hold back the first result when the second request stalls', async () => {
+  it('gives up on a stalled second pass after 7 seconds and keeps the first result', async () => {
     vi.useFakeTimers();
     let calls = 0;
     const fetchImpl = ((_u: string, init: RequestInit) => {
@@ -125,8 +125,8 @@ describe('leftover pass', () => {
     void translateWithGoogleFree({
       text: 'PASTE TO сюда', targetLang: 'id', settings: DEFAULT_GLOBAL_SETTINGS, apiKey: '', fetchImpl,
     }).then((r) => (text = r.translatedText));
-    await vi.advanceTimersByTimeAsync(3000);
-    expect(calls).toBe(2);
+    await vi.advanceTimersByTimeAsync(7100);
+    expect(calls).toBe(3);
     expect(text).toBe('TEMPEL KE сюда');
   });
 });

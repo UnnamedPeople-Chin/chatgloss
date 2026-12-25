@@ -63,6 +63,7 @@ const FILE_NAME_REGEX = new RegExp(
 // "sonnet 5.5" is a model, not a poem. Without a version these stay ordinary words.
 const AI_MODEL_REGEX =
   /(?<![\p{L}\p{N}_])(?:(?:claude|sonnet|opus|haiku|gemini|gpt|grok|llama)[\s/-]?)+\d+(?:[./]\d+)*(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])fable \d+\.\d+(?![\p{L}\p{N}_])/giu;
+const AI_PRODUCT_REGEX = /(?<![\p{L}\p{N}_])Antigravity(?![\p{L}\p{N}_])/gu;
 const SCORE_OR_TIME_REGEX = /(?:\[\s*\d+\s*[-:]\s*\d+\s*\]|\b\d{1,2}[:.-]\d{1,2}\b)/g;
 const FLAG_OR_TAG_EMOJI_REGEX =
   /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}|[\u{1F3F3}\u{1F3F4}]\uFE0F?\u200D\p{Extended_Pictographic}\uFE0F?|\p{Regional_Indicator}{2}|[\u{1F3F3}\u{1F3F4}]\uFE0F?|[\u{E0020}-\u{E007F}]+/gu;
@@ -393,7 +394,7 @@ export function protectTokens(text: string, glossary?: GlossaryEntry[]): Protect
     }
   }
   // After the glossary, so an entry for "sonnet" still wins.
-  masked = masked.replace(AI_MODEL_REGEX, (m) => stash(m));
+  masked = masked.replace(AI_MODEL_REGEX, (m) => stash(m)).replace(AI_PRODUCT_REGEX, (m) => stash(m));
 
   return { maskedText: masked, tokens };
 }

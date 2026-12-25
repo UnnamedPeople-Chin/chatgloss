@@ -59,6 +59,7 @@ async function handleTranslateRequest(req: TranslateRequestMessage): Promise<Tra
       translatedText: result.translatedText,
       detectedSourceLang: result.detectedSourceLang,
       provider: result.provider,
+      ...(result.incomplete ? { incomplete: true } : {}),
     };
   } catch (err) {
     if (err instanceof ProviderError) {
