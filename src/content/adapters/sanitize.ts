@@ -77,6 +77,20 @@ export function isExcludedElement(el: Element, extraSelector?: string): boolean 
   return false;
 }
 
+/**
+ * Checks whether an element has a descendant matching `selector` outside ChatGloss-owned UI overlays.
+ */
+export function hasNonOwnedDescendant(el: Element, selector: string): boolean {
+  const matches = el.querySelectorAll(selector);
+  for (let i = 0; i < matches.length; i++) {
+    const match = matches[i];
+    if (match && !match.closest('[data-tgtr-owned="true"]')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isSafeHref(href: string): boolean {
   try {
     const u = new URL(href, 'https://web.telegram.org');
@@ -112,6 +126,9 @@ export function extractCleanMessageText(
   container: HTMLElement,
   extraExcludedSelector?: string,
 ): string {
+  if (container.closest('[data-tgtr-owned="true"]')) {
+    return '';
+  }
   const parts: string[] = [];
 
   function walk(node: Node): void {

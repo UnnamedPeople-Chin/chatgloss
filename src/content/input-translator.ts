@@ -491,6 +491,36 @@ export async function writeComposeTextSafely(inputEl: HTMLElement, nextText: str
     // Ignore focus errors in virtualized/headless test environments.
   }
 
+  if (inputEl instanceof HTMLTextAreaElement || inputEl instanceof HTMLInputElement) {
+    const proto =
+      inputEl instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+    if (setter) {
+      setter.call(inputEl, nextText);
+    } else {
+      inputEl.value = nextText;
+    }
+    try {
+      inputEl.setSelectionRange?.(nextText.length, nextText.length);
+    } catch {
+      // Ignore selection errors on unsupported input types.
+    }
+    if (typeof InputEvent !== 'undefined') {
+      inputEl.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          cancelable: false,
+          inputType: 'insertText',
+          data: nextText,
+        }),
+      );
+    } else {
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+
   const isRichFramework = isRichTextFrameworkEditor(inputEl);
   if (!isRichFramework) {
     selectAllComposeContents(inputEl, false);

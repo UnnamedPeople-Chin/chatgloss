@@ -11,7 +11,8 @@ export type MessageSurfaceKind =
   | 'poll'
   | 'link-preview'
   | 'media-caption'
-  | 'profile-bio';
+  | 'profile-bio'
+  | 'button';
 
 export interface ExtractedMessage {
   /** Stable identifier inside the current chat (e.g. data-message-id / data-mid). */
@@ -47,7 +48,7 @@ export interface ExtractedFeedItem extends ExtractedMessage {
 }
 
 export interface SiteAdapter {
-  readonly id: 'telegram-web-a' | 'telegram-web-k' | 'x-twitter' | 'threads-web' | 'discord-web' | 'whatsapp-web';
+  readonly id: 'telegram-web-a' | 'telegram-web-k' | 'x-twitter' | 'threads-web' | 'discord-web' | 'whatsapp-web' | 'github-web';
   readonly siteId: SiteId;
   matches(url: URL): boolean;
   hasOpenChatPanel?(): boolean;
@@ -66,6 +67,9 @@ export interface SiteAdapter {
   extractPollItemsFromBubble?(bubble: HTMLElement): ExtractedMessage[];
   findLinkPreviewItems?(root: ParentNode): ExtractedMessage[];
   extractLinkPreviewItemsFromBubble?(bubble: HTMLElement): ExtractedMessage[];
+  /** Further captions of a grouped document bubble, plus its inline keyboard buttons. */
+  findExtraItems?(root: ParentNode): ExtractedMessage[];
+  extractExtraItemsFromBubble?(bubble: HTMLElement): ExtractedMessage[];
   findMediaViewerCaption?(): ExtractedMessage | null;
   findProfileBioItems?(): ExtractedMessage[];
   getComposeInputElement?(): HTMLElement | null;
@@ -83,4 +87,5 @@ export interface FeedSiteAdapter extends SiteAdapter {
   readonly feedKey: string;
   readonly feedTitle: string;
   extractFeedItems(root: ParentNode): ExtractedFeedItem[];
+  shouldShowFloatingPill?(): boolean;
 }

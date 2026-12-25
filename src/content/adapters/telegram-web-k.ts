@@ -11,6 +11,8 @@ const WEB_K_POLL_META_SELECTOR =
 const WEB_K_WEBPAGE_META_SELECTOR =
   '.webpage-name, .webpage-media, .webpage-button, .time, button, svg';
 const WEB_K_MEDIA_CAPTION_META_SELECTOR = '.time, button, svg';
+const WEB_K_BUTTON_META_SELECTOR = '.tgico, .icon, svg';
+const WEB_K_NESTED_MESSAGE_SELECTOR = '.reply, .replies-footer, .reply-markup, .webpage, .poll-element';
 const WEB_K_BIO_META_SELECTOR = '.row-subtitle, .tgico, .icon, button, svg';
 const WEB_K_BIO_SKIP_SUBTITLE_RE =
   /\b(username|link|tautan|phone|nomor|telepon|invite|undangan|share link|id)\b|اسم المستخدم|رقم الهاتف|رابط/i;
@@ -163,23 +165,13 @@ export class TelegramWebKAdapter implements SiteAdapter {
     if (!messageId) return null;
 
     // Prefer .translatable-message outside embedded reply/webpage blocks so a reply never hides the main text.
-    const nestedExclude = '.reply, .replies-footer, .reply-markup, .webpage, .poll-element, .document-container';
-    const translatables = bubble.querySelectorAll<HTMLElement>('.bubble-content .message .translatable-message');
-    let messageEl: HTMLElement | null = null;
-    for (const candidate of translatables) {
-      if (!candidate.closest(nestedExclude)) {
-        messageEl = candidate;
-        break;
-      }
-    }
-    if (!messageEl) {
-      const candidates = bubble.querySelectorAll<HTMLElement>('.bubble-content .message');
-      for (const candidate of candidates) {
-        if (!candidate.closest(nestedExclude)) {
-          messageEl = candidate;
-          break;
-        }
-      }
+    // Files keep their caption in .document-message, inside the .document-container that the meta selector skips.
+    let messageEl: HTMLElement | undefined;
+    for (const selector of ['.message .translatable-message', '.document-message', '.message']) {
+      messageEl = Array.from(bubble.querySelectorAll<HTMLElement>(`.bubble-content ${selector}`)).find(
+        (el) => !el.closest(WEB_K_NESTED_MESSAGE_SELECTOR),
+      );
+      if (messageEl) break;
     }
     if (!messageEl) return null;
 
@@ -194,6 +186,53 @@ export class TelegramWebKAdapter implements SiteAdapter {
       originalDir: detectOriginalDir(messageEl, plainText),
       preserveMetaSelector: WEB_K_META_SELECTOR,
     };
+  }
+
+  findExtraItems(root: ParentNode): ExtractedMessage[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(WEB_K_BUBBLE_SELECTOR)).flatMap((bubble) =>
+      this.extractExtraItemsFromBubble(bubble),
+    );
+  }
+
+  extractExtraItemsFromBubble(bubble: HTMLElement): ExtractedMessage[] {
+    if (!bubble.matches(WEB_K_BUBBLE_SELECTOR)) return [];
+    if (bubble.closest('.bubbles-remover, .bubbles-remover-container')) return [];
+    const bubbleId = bubble.getAttribute('data-mid');
+    if (!bubbleId) return [];
+
+    const out: ExtractedMessage[] = [];
+    const add = (
+      messageId: string,
+      textContainer: HTMLElement,
+      preserveMetaSelector: string,
+      surfaceKind?: ExtractedMessage['surfaceKind'],
+    ): void => {
+      const plainText = extractCleanMessageText(textContainer, preserveMetaSelector);
+      if (!plainText) return;
+      out.push({
+        messageId,
+        textContainer,
+        bubbleElement: bubble,
+        plainText,
+        originalDir: detectOriginalDir(textContainer, plainText),
+        preserveMetaSelector,
+        surfaceKind,
+      });
+    };
+
+    const primary = this.extractMessageFromBubble(bubble)?.textContainer;
+    bubble.querySelectorAll<HTMLElement>('.bubble-content .document-message').forEach((docEl) => {
+      if (docEl.closest(WEB_K_NESTED_MESSAGE_SELECTOR)) return;
+      const textEl = docEl.querySelector<HTMLElement>('.translatable-message') ?? docEl;
+      if (textEl === primary) return;
+      const docId = docEl.closest('.document-container')?.getAttribute('data-mid') ?? bubbleId;
+      add(docId, textEl, WEB_K_META_SELECTOR);
+    });
+
+    bubble.querySelectorAll<HTMLElement>('.reply-markup .reply-markup-button-text').forEach((btnEl, idx) => {
+      add(`${bubbleId}:btn-${idx}`, btnEl, WEB_K_BUTTON_META_SELECTOR, 'button');
+    });
+    return out;
   }
 
   findReplyQuotes(root: ParentNode): ExtractedMessage[] {

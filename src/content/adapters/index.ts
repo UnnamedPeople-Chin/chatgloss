@@ -1,4 +1,5 @@
 import { DiscordWebAdapter } from './discord-web';
+import { GitHubAdapter } from './github';
 import { TelegramWebAAdapter } from './telegram-web-a';
 import { TelegramWebKAdapter } from './telegram-web-k';
 import { ThreadsAdapter } from './threads';
@@ -13,6 +14,7 @@ const ADAPTERS: SiteAdapter[] = [
   new ThreadsAdapter(),
   new DiscordWebAdapter(),
   new WhatsAppWebAdapter(),
+  new GitHubAdapter(),
 ];
 
 export function resolveSiteAdapter(url: URL = new URL(window.location.href)): SiteAdapter | null {

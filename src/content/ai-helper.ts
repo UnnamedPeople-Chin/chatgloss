@@ -120,7 +120,7 @@ export function applyAiTextToRecord(
     seg.translatedValue = applyTranslatedSegmentValue(seg, clean);
   } else if (record.segments.length > 1) {
     const lines = clean.split('\n');
-    if (lines.length === record.segments.length) {
+    if (lines.length === record.segments.length && !record.segments.some((seg) => seg.inline)) {
       record.segments.forEach((seg, idx) => {
         seg.translatedValue = applyTranslatedSegmentValue(seg, lines[idx] ?? seg.core);
       });

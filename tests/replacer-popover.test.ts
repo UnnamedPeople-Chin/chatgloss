@@ -329,6 +329,14 @@ describe('in-place segment translation preserving custom animated emojis & hover
         collapsed: false,
         customPosition: false,
       });
+      expect(getDefaultSitePillLayout('github')).toEqual({
+        anchorX: 'right',
+        anchorY: 'bottom',
+        offsetX: 18,
+        offsetY: 18,
+        collapsed: false,
+        customPosition: false,
+      });
       expect(getDefaultSitePillLayout('telegram', 320)).toEqual({
         anchorX: 'right',
         anchorY: 'top',

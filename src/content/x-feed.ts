@@ -1,4 +1,4 @@
-import { getBrowserApi } from '../shared/browser-api';
+import { getBrowserApi, isExtensionContextInvalidatedError } from '../shared/browser-api';
 import { getAppVersion } from '../shared/changelog';
 import { computeGlossarySignature, resolveActiveGlossary } from '../shared/glossary';
 import { hashText } from '../shared/hash';
@@ -31,7 +31,7 @@ import {
 import { cloneSanitizedOriginal, extractCleanMessageText } from './adapters/sanitize';
 import type { ExtractedFeedItem, FeedSiteAdapter } from './adapters/types';
 import { applyAiTextToRecord, ContentAiBridge } from './ai-helper';
-import { makeCacheKey, TranslationCache } from './cache';
+import { makeCacheKey, packSegments, TranslationCache, unpackSegments } from './cache';
 import { CatchupPanel } from './catchup-panel';
 import { FloatingChatPill } from './chat-pill';
 import {
@@ -64,8 +64,12 @@ import {
 import {
   applyTranslatedSegmentValue,
   collectTranslatableSegments,
+  decodeSegmentsPartially,
   decodeTranslatedSegments,
   encodeSegmentsForTranslation,
+  fillFromFlatTranslation,
+  joinTranslatedSegments,
+  segmentsCacheText,
 } from './segments';
 
 const X_SCAN_THROTTLE_MS = 65;
@@ -90,6 +94,7 @@ export class XFeedController {
   private settleTimers: number[] = [];
   private lastHref = '';
   private destroyed = false;
+  private contextInvalidated = false;
   private catchupNonce = 0;
   private catchupLang: ActiveTargetLang = 'en';
   private catchupSnapshot: {
@@ -109,6 +114,7 @@ export class XFeedController {
   private readonly observedTexts = new WeakSet<HTMLElement>();
   private readonly observedItemMap = new WeakMap<HTMLElement, ExtractedFeedItem>();
   private readonly inlineButtonsByContainer = new WeakMap<HTMLElement, HTMLElement>();
+  private markdownManualButtons = new WeakMap<HTMLElement, HTMLElement>();
 
   private readonly inputTargetLangByRoute = new Map<string, string>();
   private currentInputTargetLang = 'en';
@@ -144,6 +150,10 @@ export class XFeedController {
 
   private readonly boundPopState = (): void => {
     this.handleRouteCheck();
+  };
+
+  private readonly boundDetailsToggle = (): void => {
+    this.scheduleScan(false);
   };
 
   private readonly boundScroll = (ev?: Event): void => {
@@ -359,16 +369,18 @@ export class XFeedController {
   }
 
   private isFeedEnabled(): boolean {
-    return this.adapter.siteId === 'threads'
-      ? this.settings.threadsFeedEnabled === true
-      : this.settings.xFeedEnabled === true;
+    if (this.adapter.siteId === 'github') return this.settings.githubFeedEnabled === true;
+    if (this.adapter.siteId === 'threads') return this.settings.threadsFeedEnabled === true;
+    return this.settings.xFeedEnabled === true;
   }
 
   private getFeedTargetLangSetting(): ActiveTargetLang {
     const raw =
-      this.adapter.siteId === 'threads'
-        ? this.settings.threadsFeedTargetLang
-        : this.settings.xFeedTargetLang;
+      this.adapter.siteId === 'github'
+        ? this.settings.githubFeedTargetLang
+        : this.adapter.siteId === 'threads'
+          ? this.settings.threadsFeedTargetLang
+          : this.settings.xFeedTargetLang;
     return normalizeActiveTargetLang(raw, 'en');
   }
 
@@ -377,6 +389,9 @@ export class XFeedController {
   }
 
   private getFeedAutoMode() {
+    if (this.adapter.siteId === 'github') {
+      return this.settings.githubFeedAutoMode ?? 'all-foreign';
+    }
     const raw =
       this.adapter.siteId === 'threads'
         ? this.settings.threadsFeedAutoMode
@@ -398,6 +413,7 @@ export class XFeedController {
 
   async start(): Promise<void> {
     this.destroyed = false;
+    this.contextInvalidated = false;
     this.lastHref = window.location.href;
     await this.reloadSettings();
     this.registerRuntimeMessages();
@@ -418,6 +434,9 @@ export class XFeedController {
     });
 
     window.addEventListener('popstate', this.boundPopState);
+    document.addEventListener('turbo:load', this.boundPopState);
+    document.addEventListener('turbo:render', this.boundPopState);
+    document.addEventListener('toggle', this.boundDetailsToggle, true);
     document.addEventListener('scroll', this.boundScroll, { capture: true, passive: true });
     window.addEventListener('resize', this.boundResize);
     document.addEventListener('focusin', this.boundFocusIn, true);
@@ -431,15 +450,22 @@ export class XFeedController {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
             const el = entry.target as HTMLElement;
-            const scope =
-              el.closest(
-                'article, [role="article"], [data-pressable-container="true"], [role="row"], [role="gridcell"], [data-testid="messageEntry"]',
-              ) ?? el;
-            const items = this.adapter.extractFeedItems(scope);
-            const matched =
-              items.find((i) => i.textContainer === el) ??
-              items[0] ??
-              (el.isConnected ? this.observedItemMap.get(el) : undefined);
+            let matched: ExtractedFeedItem | undefined;
+            if (this.adapter.siteId === 'github') {
+              matched =
+                (el.isConnected ? this.observedItemMap.get(el) : undefined) ??
+                this.adapter.extractFeedItems(el)[0];
+            } else {
+              const scope =
+                el.closest(
+                  'article, [role="article"], [data-pressable-container="true"], [role="row"], [role="gridcell"], [data-testid="messageEntry"]',
+                ) ?? el;
+              const items = this.adapter.extractFeedItems(scope);
+              matched =
+                items.find((i) => i.textContainer === el) ??
+                items[0] ??
+                (el.isConnected ? this.observedItemMap.get(el) : undefined);
+            }
             if (matched) void this.processTweet(matched);
           }
         },
@@ -464,6 +490,9 @@ export class XFeedController {
         return true;
       });
       if (hasExternalChange) {
+        if (this.adapter.siteId === 'github' && this.getEffectiveFeedLang() === 'off') {
+          this.syncPill();
+        }
         this.scheduleScan(false);
         if (!this.isWritingCompose && (this.inputComposeFocused || this.inputOverlayStatus !== 'idle')) {
           this.refreshInputOverlay();
@@ -566,6 +595,7 @@ export class XFeedController {
       this.activeTranslations = 0;
       this.translatedCount = 0;
       this.failedSigByContainer = new WeakMap();
+      this.markdownManualButtons = new WeakMap();
       this.popover.hideImmediate();
       restoreAllMessages(document);
       if (nextLang !== 'off') {
@@ -592,7 +622,10 @@ export class XFeedController {
   private syncPill(): void {
     this.syncSurfaceThemeAttr();
     this.syncDiagAttr();
-    const show = Boolean(this.isSiteActive() && this.settings.showFloatingPill);
+    const surfaceReady =
+      this.translatedCount > 0 ||
+      (this.adapter.shouldShowFloatingPill ? this.adapter.shouldShowFloatingPill() : true);
+    const show = Boolean(this.isSiteActive() && this.settings.showFloatingPill && surfaceReady);
     const activeTitle = this.getDisplayTitle();
     const title =
       this.translatedCount > 0
@@ -622,19 +655,29 @@ export class XFeedController {
   }
 
   async setFeedTargetLang(lang: TargetLang): Promise<void> {
-    const isThreads = this.adapter.siteId === 'threads';
-    const patch: Partial<GlobalSettings> = isThreads
-      ? lang === 'off'
-        ? { threadsFeedEnabled: false }
-        : { threadsFeedEnabled: true, threadsFeedTargetLang: lang }
-      : lang === 'off'
-        ? { xFeedEnabled: false }
-        : { xFeedEnabled: true, xFeedTargetLang: lang };
+    let patch: Partial<GlobalSettings>;
+    if (this.adapter.siteId === 'github') {
+      patch =
+        lang === 'off'
+          ? { githubFeedEnabled: false }
+          : { githubFeedEnabled: true, githubFeedTargetLang: lang };
+    } else if (this.adapter.siteId === 'threads') {
+      patch =
+        lang === 'off'
+          ? { threadsFeedEnabled: false }
+          : { threadsFeedEnabled: true, threadsFeedTargetLang: lang };
+    } else {
+      patch =
+        lang === 'off'
+          ? { xFeedEnabled: false }
+          : { xFeedEnabled: true, xFeedTargetLang: lang };
+    }
     this.settings = { ...this.settings, ...patch };
     this.sessionNonce++;
     this.activeTranslations = 0;
     this.translatedCount = 0;
     this.failedSigByContainer = new WeakMap();
+    this.markdownManualButtons = new WeakMap();
     this.popover.hideImmediate();
     restoreAllMessages(document);
     this.syncPill();
@@ -645,8 +688,20 @@ export class XFeedController {
     await saveGlobalSettings(patch);
   }
 
+  private handleContextInvalidated(): void {
+    if (this.contextInvalidated) return;
+    this.contextInvalidated = true;
+    if (this.scanTimer !== null) {
+      window.clearTimeout(this.scanTimer);
+      this.scanTimer = null;
+    }
+    this.clearSettleScans();
+    this.rootObserver?.disconnect();
+    this.intersectionObserver?.disconnect();
+  }
+
   private scheduleScan(forceImmediate: boolean): void {
-    if (this.getEffectiveFeedLang() === 'off') return;
+    if (this.contextInvalidated || this.getEffectiveFeedLang() === 'off') return;
     if (forceImmediate) {
       if (this.scanTimer !== null) {
         window.clearTimeout(this.scanTimer);
@@ -697,11 +752,15 @@ export class XFeedController {
   }
 
   private scanFeed(): void {
+    if (this.contextInvalidated) return;
     if (this.getEffectiveFeedLang() === 'off') {
       this.syncDiagAttr();
       return;
     }
     const items = this.collectActiveTweetItems();
+    if (this.adapter.siteId === 'github') {
+      this.syncPill();
+    }
     const vh = window.innerHeight || 900;
 
     for (const item of items) {
@@ -732,6 +791,49 @@ export class XFeedController {
     if (sibling?.getAttribute('data-tgtr-owned') === 'true' && sibling.classList.contains('tgtr-x-translate-wrap')) {
       sibling.remove();
     }
+    for (let i = container.children.length - 1; i >= 0; i--) {
+      const child = container.children[i];
+      if (child?.getAttribute('data-tgtr-owned') === 'true' && child.classList.contains('tgtr-x-translate-wrap')) {
+        child.remove();
+      }
+    }
+  }
+
+  private attachMarkdownManualButton(container: HTMLElement): void {
+    const prev = this.markdownManualButtons.get(container);
+    if (prev?.isConnected) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'tgtr-x-translate-wrap tgtr-gh-manual-bar';
+    wrap.setAttribute('data-tgtr-owned', 'true');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tgtr-x-translate-btn';
+    btn.textContent = t('inline_translate_btn');
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      wrap.remove();
+      this.markdownManualButtons.delete(container);
+      const items = this.adapter.extractFeedItems(container);
+      for (const item of items) {
+        void this.translateTweetItem(item, true);
+      }
+    });
+
+    wrap.appendChild(btn);
+    if (container.matches('.markdown-body')) {
+      container.insertAdjacentElement('afterbegin', wrap);
+    } else {
+      const titleChild = container.querySelector('.js-issue-title, [data-testid="issue-title"], .markdown-title');
+      if (titleChild && titleChild !== container) {
+        titleChild.insertAdjacentElement('beforebegin', wrap);
+      } else {
+        container.insertAdjacentElement('beforebegin', wrap);
+      }
+    }
+    this.markdownManualButtons.set(container, wrap);
   }
 
   private attachInlineTranslateButton(item: ExtractedFeedItem): void {
@@ -757,11 +859,30 @@ export class XFeedController {
     });
 
     wrap.appendChild(btn);
-    textContainer.insertAdjacentElement('afterend', wrap);
+    if (/^(?:TD|TH|LI|DT|DD|SUMMARY|FIGCAPTION)$/.test(textContainer.tagName)) {
+      if (textContainer.tagName === 'LI') {
+        let inserted = false;
+        for (let i = 0; i < textContainer.children.length; i++) {
+          const child = textContainer.children[i];
+          if (child?.matches('ul, ol, pre, .highlight, .snippet-clipboard-content, table, blockquote, details, .markdown-alert')) {
+            textContainer.insertBefore(wrap, child);
+            inserted = true;
+            break;
+          }
+        }
+        if (!inserted) textContainer.appendChild(wrap);
+      } else {
+        textContainer.appendChild(wrap);
+      }
+    } else {
+      textContainer.insertAdjacentElement('afterend', wrap);
+    }
     this.inlineButtonsByContainer.set(textContainer, wrap);
   }
 
   private async processTweet(item: ExtractedFeedItem): Promise<void> {
+    if (this.contextInvalidated) return;
+    if (item.textContainer.closest('[data-tgtr-owned="true"]')) return;
     const targetLang = this.getEffectiveFeedLang();
     if (targetLang === 'off') return;
 
@@ -801,7 +922,16 @@ export class XFeedController {
 
     const autoMode = this.getFeedAutoMode();
 
-    if (autoMode === 'manual' || (autoMode === 'non-latin' && !isNonLatin)) {
+    if (this.adapter.siteId === 'github') {
+      if (autoMode === 'non-latin' && !isNonLatin) {
+        this.removeInlineButton(item.textContainer);
+        return;
+      }
+      if (autoMode === 'manual') {
+        this.attachMarkdownManualButton(item.bubbleElement);
+        return;
+      }
+    } else if (autoMode === 'manual' || (autoMode === 'non-latin' && !isNonLatin)) {
       this.attachInlineTranslateButton(item);
       return;
     }
@@ -811,6 +941,8 @@ export class XFeedController {
   }
 
   async translateTweetItem(item: ExtractedFeedItem, forceRetry = false): Promise<void> {
+    if (this.contextInvalidated) return;
+    if (item.textContainer.closest('[data-tgtr-owned="true"]')) return;
     const targetLang = this.getEffectiveFeedLang();
     if (targetLang === 'off') return;
     const { textContainer } = item;
@@ -841,12 +973,13 @@ export class XFeedController {
 
     const originalFragment = cloneSanitizedOriginal(textContainer, item.preserveMetaSelector);
     const nonce = this.sessionNonce;
-    const cacheKey = makeCacheKey(this.settings.provider, targetLang, encodedText, segments.length, glossarySig);
+    const cacheText = segmentsCacheText(segments);
+    const cacheKey = makeCacheKey(this.settings.provider, targetLang, cacheText, segments.length, glossarySig);
 
     const applyDecoded = (decoded: string[], detectedSourceLang: string) => {
       if (!textContainer.isConnected) return;
       if (extractCleanMessageText(textContainer, item.preserveMetaSelector) !== originalPlainText) return;
-      const joined = decoded.join('\n');
+      const joined = joinTranslatedSegments(segments, decoded);
       if (
         !shouldApplyTranslation(
           originalPlainText,
@@ -892,7 +1025,7 @@ export class XFeedController {
       if (nonce !== this.sessionNonce || !textContainer.isConnected) return;
 
       if (cached) {
-        const cachedDecoded = decodeTranslatedSegments(cached.translatedText, segments.length);
+        const cachedDecoded = unpackSegments(cached.translatedText, segments.length);
         if (cachedDecoded) {
           this.failedSigByContainer.delete(textContainer);
           applyDecoded(cachedDecoded, cached.detectedSourceLang);
@@ -924,7 +1057,18 @@ export class XFeedController {
         return;
       }
 
-      const decoded = decodeTranslatedSegments(res.translatedText, segments.length);
+      const partial = decodeSegmentsPartially(res.translatedText, segments);
+      const missing = segments.filter((_, i) => partial[i] === undefined);
+      if (missing.some((seg) => seg.inline)) {
+        const retry = await getBrowserApi().sendMessage<TranslateResponseMessage>({
+          ...req,
+          text: encodeSegmentsForTranslation(missing, true),
+        });
+        if (nonce !== this.sessionNonce || !textContainer.isConnected) return;
+        const pieces = retry?.ok ? decodeTranslatedSegments(retry.translatedText, missing.length) : null;
+        if (pieces) fillFromFlatTranslation(segments, partial, missing, pieces);
+      }
+      const decoded = partial.every((v) => v !== undefined) ? (partial as string[]) : null;
       if (!decoded) {
         this.failedSigByContainer.set(textContainer, sig);
         renderErrorState(
@@ -939,13 +1083,19 @@ export class XFeedController {
       this.failedSigByContainer.delete(textContainer);
       await this.cache.set({
         key: cacheKey,
-        translatedText: res.translatedText,
+        translatedText: packSegments(decoded),
         detectedSourceLang: res.detectedSourceLang,
         provider: res.provider,
       });
       applyDecoded(decoded, res.detectedSourceLang);
-    } catch {
+    } catch (err) {
       if (nonce !== this.sessionNonce || !textContainer.isConnected) return;
+      if (isExtensionContextInvalidatedError(err)) {
+        this.handleContextInvalidated();
+        this.failedSigByContainer.set(textContainer, sig);
+        renderErrorState(textContainer, hash, t('replacer_ext_reloaded'));
+        return;
+      }
       this.failedSigByContainer.set(textContainer, sig);
       renderErrorState(
         textContainer,
@@ -1001,10 +1151,10 @@ export class XFeedController {
       feedTitle = this.catchupSnapshot.title;
     } else {
       const tweets = this.collectActiveTweetItems();
-      texts = tweets
+      const collected = tweets
         .map((t) => this.recordsByContainer.get(t.textContainer)?.originalPlainText ?? t.plainText)
-        .filter(Boolean)
-        .slice(-45);
+        .filter(Boolean);
+      texts = this.adapter.siteId === 'github' ? collected.slice(0, 60) : collected.slice(-45);
       feedTitle = this.getDisplayTitle();
       const snapKey = `${feedTitle}:${hashText(texts.join('\n'))}`;
       if (!opts?.forceRefresh && this.catchupSnapshot?.key === snapKey) {
@@ -1309,6 +1459,9 @@ export class XFeedController {
     this.unsubStorage?.();
     this.unsubPillLayout?.();
     window.removeEventListener('popstate', this.boundPopState);
+    document.removeEventListener('turbo:load', this.boundPopState);
+    document.removeEventListener('turbo:render', this.boundPopState);
+    document.removeEventListener('toggle', this.boundDetailsToggle, true);
     document.removeEventListener('scroll', this.boundScroll, { capture: true });
     window.removeEventListener('resize', this.boundResize);
     document.removeEventListener('focusin', this.boundFocusIn, true);

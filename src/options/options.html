@@ -263,6 +263,17 @@
                 <span class="switch-track" aria-hidden="true"></span>
               </span>
             </label>
+
+            <label class="toggle-row" for="site-github">
+              <span class="toggle-copy">
+                <strong data-i18n="plat_github_title">GitHub (Markdown &amp; Issues)</strong>
+                <small data-i18n="plat_github_desc">Translates README docs, issues, PRs, discussions, and comments safely while keeping code blocks and badges untouched (starts in Original).</small>
+              </span>
+              <span class="switch">
+                <input id="site-github" type="checkbox" role="switch">
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
           </div>
 
           <div class="grid-2">
@@ -298,6 +309,26 @@
             <div class="field">
               <label class="label" for="threads-feed-target-lang" data-i18n="gen_threads_initial_label">Threads Feed initial mode</label>
               <select id="threads-feed-target-lang" class="select">
+                <option value="off">Original (Off until you pick a language)</option>
+                <option value="en">English (EN)</option>
+                <option value="id">Bahasa Indonesia (ID)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="github-feed-auto-mode" data-i18n="gen_github_mode_label">GitHub translation behavior</label>
+              <select id="github-feed-auto-mode" class="select">
+                <option value="all-foreign" data-i18n="feed_mode_all_foreign">Auto-translate all foreign languages</option>
+                <option value="non-latin" data-i18n="feed_mode_non_latin">Non-Latin auto (Latin inline button)</option>
+                <option value="manual" data-i18n="feed_mode_manual">Manual per post only</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="github-feed-target-lang" data-i18n="gen_github_initial_label">GitHub initial mode</label>
+              <select id="github-feed-target-lang" class="select">
                 <option value="off">Original (Off until you pick a language)</option>
                 <option value="en">English (EN)</option>
                 <option value="id">Bahasa Indonesia (ID)</option>

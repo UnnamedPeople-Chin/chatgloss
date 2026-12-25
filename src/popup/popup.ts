@@ -172,7 +172,8 @@ async function init(): Promise<void> {
     /^https:\/\/(www\.)?(x|twitter)\.com\b/i.test(url) ||
     /^https:\/\/(www\.)?threads\.(com|net)\b/i.test(url) ||
     /^https:\/\/(ptb\.|canary\.)?discord\.com\/channels\b/i.test(url) ||
-    /^https:\/\/web\.whatsapp\.com\b/i.test(url);
+    /^https:\/\/web\.whatsapp\.com\b/i.test(url) ||
+    /^https:\/\/(www\.)?github\.com\b/i.test(url);
 
   if (!isSupportedSite || typeof activeTab?.id !== 'number') {
     showSection('unsupported');
@@ -205,8 +206,10 @@ async function init(): Promise<void> {
     const isFeed =
       state.mode === 'feed' ||
       state.client === 'x-twitter' ||
-      state.client === 'threads-web';
+      state.client === 'threads-web' ||
+      state.client === 'github-web';
     const isThreads = state.siteId === 'threads' || state.client === 'threads-web';
+    const isGithub = state.siteId === 'github' || state.client === 'github-web';
     const isTelegram =
       state.siteId === 'telegram' ||
       state.client === 'telegram-web-k' ||
@@ -219,21 +222,29 @@ async function init(): Promise<void> {
       'threads-web': t('popup_client_threads'),
       'discord-web': t('popup_client_discord'),
       'whatsapp-web': t('popup_client_whatsapp'),
+      'github-web': t('popup_client_github'),
       unknown: t('popup_client_chat'),
     };
     const baseClient = clientLabels[state.client] ?? t('popup_client_chat');
     clientBadgeEl.textContent = state.isCommentSection
       ? t('popup_client_comments_suffix', { base: baseClient })
       : baseClient;
-    translatedCountEl.textContent = t(isFeed ? 'popup_translated_posts' : 'popup_translated_msgs', {
-      count: state.translatedCount,
-    });
+    translatedCountEl.textContent = t(
+      isGithub ? 'popup_translated_blocks' : isFeed ? 'popup_translated_posts' : 'popup_translated_msgs',
+      { count: state.translatedCount },
+    );
 
     sourceField.hidden = isFeed;
     autoCommentsRow.hidden = !isTelegram;
     xFeedModeField.hidden = !isFeed;
     if (feedModeLabelEl) {
-      feedModeLabelEl.textContent = t(isThreads ? 'popup_feed_mode_threads' : 'popup_feed_mode_x');
+      feedModeLabelEl.textContent = t(
+        isGithub
+          ? 'popup_feed_mode_github'
+          : isThreads
+            ? 'popup_feed_mode_threads'
+            : 'popup_feed_mode_x',
+      );
     }
 
     if (isFeed) {
@@ -243,7 +254,11 @@ async function init(): Promise<void> {
       }
       xFeedModeSelect.value =
         state.xFeedAutoMode ??
-        (isThreads ? settings.threadsFeedAutoMode : settings.xFeedAutoMode) ??
+        (isGithub
+          ? settings.githubFeedAutoMode
+          : isThreads
+            ? settings.threadsFeedAutoMode
+            : settings.xFeedAutoMode) ??
         'all-foreign';
     } else {
       const ruleLookupKey = state.ruleKey ?? state.chatKey;
@@ -285,24 +300,34 @@ async function applyTargetLangChange(lang: TargetLang): Promise<void> {
   if (
     currentChat.mode === 'feed' ||
     currentChat.client === 'x-twitter' ||
-    currentChat.client === 'threads-web'
+    currentChat.client === 'threads-web' ||
+    currentChat.client === 'github-web'
   ) {
     setActiveLangUI(lang, true);
+    const isGithub = currentChat.siteId === 'github' || currentChat.client === 'github-web';
     const isThreads = currentChat.siteId === 'threads' || currentChat.client === 'threads-web';
     await saveGlobalSettings(
-      isThreads
+      isGithub
         ? lang === 'off'
-          ? { threadsFeedEnabled: false }
-          : { threadsFeedEnabled: true, threadsFeedTargetLang: lang }
-        : lang === 'off'
-          ? { xFeedEnabled: false }
-          : { xFeedEnabled: true, xFeedTargetLang: lang },
+          ? { githubFeedEnabled: false }
+          : { githubFeedEnabled: true, githubFeedTargetLang: lang }
+        : isThreads
+          ? lang === 'off'
+            ? { threadsFeedEnabled: false }
+            : { threadsFeedEnabled: true, threadsFeedTargetLang: lang }
+          : lang === 'off'
+            ? { xFeedEnabled: false }
+            : { xFeedEnabled: true, xFeedTargetLang: lang },
     );
     currentChat.targetLang = lang;
     const label = lang === 'off' ? t('lang_original_off') : getTargetLangOptionLabel(lang);
     showStatus(
       t('popup_toast_feed_updated', {
-        site: isThreads ? t('popup_client_threads') : t('popup_client_x'),
+        site: isGithub
+          ? t('popup_client_github')
+          : isThreads
+            ? t('popup_client_threads')
+            : t('popup_client_x'),
         label,
       }),
     );
@@ -369,8 +394,12 @@ sourceSelect.addEventListener('change', async () => {
 
 xFeedModeSelect.addEventListener('change', async () => {
   const mode = xFeedModeSelect.value as XFeedAutoMode;
+  const isGithub = currentChat?.siteId === 'github' || currentChat?.client === 'github-web';
   const isThreads = currentChat?.siteId === 'threads' || currentChat?.client === 'threads-web';
-  if (isThreads) {
+  if (isGithub) {
+    await saveGlobalSettings({ githubFeedAutoMode: mode, githubFeedAutoModeUserSet: true });
+    showStatus(t('popup_toast_github_mode'));
+  } else if (isThreads) {
     await saveGlobalSettings({ threadsFeedAutoMode: mode });
     showStatus(t('popup_toast_threads_mode'));
   } else {

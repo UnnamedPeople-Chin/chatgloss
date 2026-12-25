@@ -207,7 +207,7 @@ describe('per-chat persistent storage', () => {
         provider: 'gemini',
         aiAssistProvider: 'openai-compat',
         hoverDelayMs: 300,
-        enabledSites: { telegram: true, x: true, threads: true, discord: false, whatsapp: true },
+        enabledSites: { telegram: true, x: true, threads: true, discord: false, whatsapp: true, github: true },
         xFeedAutoMode: 'all-foreign',
       },
       [rule],
@@ -256,6 +256,7 @@ describe('per-chat persistent storage', () => {
         threads: true,
         discord: true,
         whatsapp: true,
+        github: true,
       });
       expect(parsed.data.globalSettings.xFeedAutoMode).toBe('manual');
 
@@ -325,6 +326,9 @@ describe('per-chat persistent storage', () => {
     const fresh = await getGlobalSettings();
     expect(fresh.xFeedEnabled).toBe(false);
     expect(fresh.threadsFeedEnabled).toBe(false);
+    expect(fresh.githubFeedEnabled).toBe(false);
+    expect(fresh.githubFeedAutoMode).toBe('all-foreign');
+    expect(fresh.githubFeedTargetLang).toBe('en');
     expect(fresh.uiLocale).toBe('en');
     expect(fresh.quickLangs).toEqual(['en', 'id']);
     expect(fresh.catchupTargetLang).toBe('en');
@@ -334,17 +338,28 @@ describe('per-chat persistent storage', () => {
         ...DEFAULT_GLOBAL_SETTINGS,
         xFeedEnabled: true,
         threadsFeedEnabled: true,
+        githubFeedAutoMode: 'non-latin',
         xFeedUserSet: undefined,
         threadsFeedUserSet: undefined,
+        githubFeedAutoModeUserSet: undefined,
       },
     });
     const migrated = await getGlobalSettings();
     expect(migrated.xFeedEnabled).toBe(false);
     expect(migrated.threadsFeedEnabled).toBe(false);
+    expect(migrated.githubFeedEnabled).toBe(false);
+    expect(migrated.githubFeedAutoMode).toBe('all-foreign');
+
+    await saveGlobalSettings({ githubFeedAutoMode: 'non-latin' });
+    const explicitGithubNonLatin = await getGlobalSettings();
+    expect(explicitGithubNonLatin.githubFeedAutoMode).toBe('non-latin');
+    expect(explicitGithubNonLatin.githubFeedAutoModeUserSet).toBe(true);
 
     await saveGlobalSettings({
       xFeedEnabled: true,
       threadsFeedEnabled: true,
+      githubFeedEnabled: true,
+      githubFeedAutoMode: 'all-foreign',
       catchupTargetLang: 'ja',
       uiLocale: 'ar',
       quickLangs: ['ja', 'es'],
@@ -354,6 +369,9 @@ describe('per-chat persistent storage', () => {
     expect(explicit.xFeedUserSet).toBe(true);
     expect(explicit.threadsFeedEnabled).toBe(true);
     expect(explicit.threadsFeedUserSet).toBe(true);
+    expect(explicit.githubFeedEnabled).toBe(true);
+    expect(explicit.githubFeedAutoMode).toBe('all-foreign');
+    expect(explicit.githubFeedUserSet).toBe(true);
     expect(explicit.catchupTargetLang).toBe('ja');
     expect(explicit.uiLocale).toBe('ar');
     expect(explicit.quickLangs).toEqual(['ja', 'es']);
@@ -365,6 +383,8 @@ describe('per-chat persistent storage', () => {
         ...DEFAULT_GLOBAL_SETTINGS,
         xFeedEnabled: false,
         threadsFeedEnabled: true,
+        githubFeedEnabled: true,
+        githubFeedAutoMode: 'manual',
         uiLocale: 'ar',
         quickLangs: ['ja', 'es'],
         catchupTargetLang: 'ja',
@@ -374,6 +394,8 @@ describe('per-chat persistent storage', () => {
     );
     expect(payload.globalSettings.xFeedEnabled).toBe(false);
     expect(payload.globalSettings.threadsFeedEnabled).toBe(true);
+    expect(payload.globalSettings.githubFeedEnabled).toBe(true);
+    expect(payload.globalSettings.githubFeedAutoMode).toBe('manual');
     expect(payload.globalSettings.uiLocale).toBe('ar');
     expect(payload.globalSettings.quickLangs).toEqual(['ja', 'es']);
     expect(payload.globalSettings.catchupTargetLang).toBe('ja');
@@ -385,6 +407,9 @@ describe('per-chat persistent storage', () => {
       expect(parsed.data.globalSettings.xFeedUserSet).toBe(true);
       expect(parsed.data.globalSettings.threadsFeedEnabled).toBe(true);
       expect(parsed.data.globalSettings.threadsFeedUserSet).toBe(true);
+      expect(parsed.data.globalSettings.githubFeedEnabled).toBe(true);
+      expect(parsed.data.globalSettings.githubFeedAutoMode).toBe('manual');
+      expect(parsed.data.globalSettings.githubFeedUserSet).toBe(true);
       expect(parsed.data.globalSettings.uiLocale).toBe('ar');
       expect(parsed.data.globalSettings.quickLangs).toEqual(['ja', 'es']);
       expect(parsed.data.globalSettings.catchupTargetLang).toBe('ja');
@@ -477,8 +502,17 @@ describe('per-chat persistent storage', () => {
     });
     expect(await getSitePillLayout('telegram')).toBeNull();
 
+    await saveSitePillLayout('github', {
+      anchorX: 'left',
+      anchorY: 'top',
+      offsetX: 24,
+      offsetY: 90,
+      collapsed: false,
+      customPosition: true,
+    });
+
     const map = await getPillLayoutMap();
-    expect(Object.keys(map).sort()).toEqual(['threads', 'x']);
+    expect(Object.keys(map).sort()).toEqual(['github', 'threads', 'x']);
 
     // Never leaks into storage.sync or JSON backups
     expect((await syncStore.get(STORAGE_KEYS.PILL_LAYOUT))[STORAGE_KEYS.PILL_LAYOUT]).toBeUndefined();
@@ -486,6 +520,8 @@ describe('per-chat persistent storage', () => {
     const backup = buildBackupPayload(DEFAULT_GLOBAL_SETTINGS, [], []);
     expect(JSON.stringify(backup)).not.toContain('tgtr_pill_layout_v1');
 
+    await clearSitePillLayout('github');
+    expect(await getSitePillLayout('github')).toBeNull();
     await clearSitePillLayout('threads');
     expect(await getSitePillLayout('threads')).toBeNull();
     expect(await getSitePillLayout('x')).not.toBeNull();

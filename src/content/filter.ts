@@ -46,10 +46,20 @@ const ANY_LETTER_REGEX = /\p{L}/u;
 
 // Tokens that should not be altered by translation or counted as prose words.
 const URL_REGEX = /https?:\/\/[^\s<>()]+/gi;
-const MENTION_REGEX = /(^|[\s(])(@[a-zA-Z0-9_]{3,32})\b/g;
-const HASHTAG_REGEX = /(^|[\s(|[])(#[\p{Script=Latin}0-9_]{2,64})(?=$|[^\p{L}\p{N}_])/gu;
-const COMMAND_REGEX = /(^|\s)(\/[a-zA-Z0-9_]{2,32}(?:@[a-zA-Z0-9_]{3,32})?)\b/g;
+// A ">" may come first because inline segments are sent as "<a1>/start ...</a1>".
+const MENTION_REGEX = /(^|[\s(>])(@[a-zA-Z0-9_]{3,32})\b/g;
+const HASHTAG_REGEX = /(^|[\s(|[>])(#[\p{Script=Latin}0-9_]{2,64})(?=$|[^\p{L}\p{N}_])/gu;
+const COMMAND_REGEX = /(^|[\s>])(\/[a-zA-Z0-9_]{2,32}(?:@[a-zA-Z0-9_]{3,32})?)\b/g;
 const INLINE_CODE_REGEX = /`[^`\n]+`/g;
+// Scripts written without spaces are left out: in "请下载message.apk" only the Latin part is the name.
+// "ini" and "bat" are left out as extensions because they are words ("coba.ini hasilnya").
+const FILE_NAME_CHAR = '\\p{Script=Latin}\\p{Script=Cyrillic}\\p{Script=Greek}\\p{Script=Arabic}\\p{Script=Hebrew}\\p{N}_';
+const FILE_NAME_REGEX = new RegExp(
+  `(?<![${FILE_NAME_CHAR}./\\\\-])[${FILE_NAME_CHAR}](?:[${FILE_NAME_CHAR}.-]|\\([${FILE_NAME_CHAR}.-]*\\))*` +
+    '\\.(?:txt|md|pdf|docx?|xlsx?|pptx?|csv|json|xml|ya?ml|zip|rar|7z|tar|gz|apk|apks|xapk|exe|msi|dmg|iso|js|ts|py|sh|html?|css|mp[34]|mkv|avi|mov|wav|flac|ogg|jpe?g|png|gif|webp|svg|psd|srt)' +
+    `(?![${FILE_NAME_CHAR}])`,
+  'giu',
+);
 const SCORE_OR_TIME_REGEX = /(?:\[\s*\d+\s*[-:]\s*\d+\s*\]|\b\d{1,2}[:.-]\d{1,2}\b)/g;
 const FLAG_OR_TAG_EMOJI_REGEX =
   /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}|[\u{1F3F3}\u{1F3F4}]\uFE0F?\u200D\p{Extended_Pictographic}\uFE0F?|\p{Regional_Indicator}{2}|[\u{1F3F3}\u{1F3F4}]\uFE0F?|[\u{E0020}-\u{E007F}]+/gu;
@@ -203,6 +213,55 @@ export function shouldTranslateText(
 
 const NON_LATIN_TARGET_BASES = new Set(['ar', 'zh', 'ja', 'ko', 'ru', 'th', 'hi']);
 
+const NON_LATIN_CLASS = NON_LATIN_LETTER_REGEX.source.slice(1, -1);
+const NON_LATIN_RUN_REGEX = new RegExp(
+  `[${NON_LATIN_CLASS}](?:[${NON_LATIN_CLASS}\\p{M}\\p{N} ,'’"«»\\-–]*[${NON_LATIN_CLASS}\\p{M}])+`,
+  'gu',
+);
+
+const UNSPACED_PHRASE_REGEX = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{8,}/u;
+const SPACED_PHRASE_REGEX = /\p{L}{2,}[\s,]+\p{L}{2,}/u;
+const GREEK_SYMBOLS_REGEX = /^(?:\p{Script=Greek}{1,3}(?:\P{L}+|$))+$/u;
+
+/**
+ * Finds non-Latin phrases an engine copied through untouched. Google translates only the
+ * dominant language, so the Russian half of an English post stays Russian. Greek symbols and
+ * lone quoted words are meant to stay, and so is a lone word in a post already in the target language.
+ */
+export function findUntranslatedRuns(
+  source: string,
+  translated: string,
+  targetLang: string,
+  detectedLang: string,
+): string[] {
+  const targetBase = normalizeLangBase(targetLang);
+  if (NON_LATIN_TARGET_BASES.has(targetBase ?? '')) return [];
+  const alreadyTarget = normalizeLangBase(detectedLang) === targetBase;
+  const runs = new Set<string>();
+  for (const match of translated.matchAll(NON_LATIN_RUN_REGEX)) {
+    const run = match[0];
+    if (!source.includes(run) || GREEK_SYMBOLS_REGEX.test(run)) continue;
+    if (!SPACED_PHRASE_REGEX.test(run) && !UNSPACED_PHRASE_REGEX.test(run)) {
+      const quoted =
+        /["'«„“‘「『]$/.test(translated.slice(0, match.index)) &&
+        /^["'»“”’」』]/.test(translated.slice(match.index + run.length));
+      if (alreadyTarget || quoted) continue;
+    }
+    runs.add(run);
+  }
+  return [...runs];
+}
+
+export function replaceUntranslatedRuns(translated: string, replacements: Map<string, string>): string {
+  return translated.replace(NON_LATIN_RUN_REGEX, (run, offset: number) => {
+    const value = replacements.get(run);
+    if (value === undefined) return run;
+    const before = /[\p{L}\p{N}]$/u.test(translated.slice(0, offset)) && /^[\p{L}\p{N}]/u.test(value) ? ' ' : '';
+    const after = /^[\p{L}\p{N}]/u.test(translated.slice(offset + run.length)) && /[\p{L}\p{N}]$/u.test(value) ? ' ' : '';
+    return `${before}${value}${after}`;
+  });
+}
+
 function normalizeForComparison(text: string): string {
   return normalizeMathAlnum(text)
     .toLowerCase()
@@ -283,7 +342,7 @@ function buildGlossaryPattern(normSource: string): RegExp {
 }
 
 /**
- * Masks URLs, @mentions, #hashtags, /commands, inline code, flag emojis / Unicode tag
+ * Masks URLs, file names, @mentions, #hashtags, /commands, inline code, flag emojis / Unicode tag
  * sequences, and active glossary entries before sending to external translation engines
  * so protected/custom tokens never get mangled.
  */
@@ -298,6 +357,8 @@ export function protectTokens(text: string, glossary?: GlossaryEntry[]): Protect
   let masked = text;
   masked = masked.replace(INLINE_CODE_REGEX, (m) => stash(m));
   masked = masked.replace(URL_REGEX, (m) => stash(m));
+  const glossarySources = new Set((glossary ?? []).map((e) => normalizeGlossarySource(e.source).toLowerCase()));
+  masked = masked.replace(FILE_NAME_REGEX, (m) => (glossarySources.has(m.toLowerCase()) ? m : stash(m)));
   masked = masked.replace(MENTION_REGEX, (_full, lead: string, handle: string) => `${lead}${stash(handle)}`);
   masked = masked.replace(HASHTAG_REGEX, (_full, lead: string, tag: string) => `${lead}${stash(tag)}`);
   masked = masked.replace(COMMAND_REGEX, (_full, lead: string, cmd: string) => `${lead}${stash(cmd)}`);

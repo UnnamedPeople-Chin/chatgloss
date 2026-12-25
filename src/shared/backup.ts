@@ -44,7 +44,7 @@ export type BackupParseResult =
     };
 
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
-const VALID_SITE_IDS = new Set<SiteId>(['telegram', 'x', 'threads', 'discord', 'whatsapp']);
+const VALID_SITE_IDS = new Set<SiteId>(['telegram', 'x', 'threads', 'discord', 'whatsapp', 'github']);
 const VALID_UI_LOCALES = new Set<UiLocale>(['auto', 'en', 'id', 'es', 'pt', 'ar', 'zh-CN', 'ja', 'ru']);
 const VALID_SOURCE_FILTERS = new Set<SourceFilter>(['auto', 'non-latin', 'ar']);
 const VALID_DISPLAY_MODES = new Set<DisplayMode>(['replace', 'bilingual']);
@@ -106,6 +106,7 @@ export function buildBackupPayload(
       threads: settings.enabledSites?.threads !== false,
       discord: settings.enabledSites?.discord !== false,
       whatsapp: settings.enabledSites?.whatsapp !== false,
+      github: settings.enabledSites?.github !== false,
     },
     xFeedEnabled: Boolean(settings.xFeedEnabled),
     xFeedTargetLang: normalizeActiveTargetLang(settings.xFeedTargetLang, 'en'),
@@ -113,6 +114,9 @@ export function buildBackupPayload(
     threadsFeedEnabled: Boolean(settings.threadsFeedEnabled),
     threadsFeedTargetLang: normalizeActiveTargetLang(settings.threadsFeedTargetLang, 'en'),
     threadsFeedAutoMode: settings.threadsFeedAutoMode ?? 'all-foreign',
+    githubFeedEnabled: Boolean(settings.githubFeedEnabled),
+    githubFeedTargetLang: normalizeActiveTargetLang(settings.githubFeedTargetLang, 'en'),
+    githubFeedAutoMode: settings.githubFeedAutoMode ?? 'all-foreign',
     catchupTargetLang: normalizeActiveTargetLang(settings.catchupTargetLang, 'en'),
     uiLocale: settings.uiLocale ?? 'en',
     quickLangs: normalizeQuickLangs(settings.quickLangs, ['en', 'id']),
@@ -208,6 +212,7 @@ export function parseAndValidateBackup(rawJson: string): BackupParseResult {
         threads: typeof es.threads === 'boolean' ? es.threads : true,
         discord: typeof es.discord === 'boolean' ? es.discord : true,
         whatsapp: typeof es.whatsapp === 'boolean' ? es.whatsapp : true,
+        github: typeof es.github === 'boolean' ? es.github : true,
       };
     }
     if (typeof gs.xFeedEnabled === 'boolean') {
@@ -230,6 +235,17 @@ export function parseAndValidateBackup(rawJson: string): BackupParseResult {
     }
     if (typeof gs.threadsFeedAutoMode === 'string' && VALID_X_AUTO_MODES.has(gs.threadsFeedAutoMode as XFeedAutoMode)) {
       safeGlobal.threadsFeedAutoMode = gs.threadsFeedAutoMode as XFeedAutoMode;
+    }
+    if (typeof gs.githubFeedEnabled === 'boolean') {
+      safeGlobal.githubFeedEnabled = gs.githubFeedEnabled;
+      safeGlobal.githubFeedUserSet = true;
+    }
+    if (typeof gs.githubFeedTargetLang === 'string' && isActiveTargetLang(gs.githubFeedTargetLang)) {
+      safeGlobal.githubFeedTargetLang = normalizeActiveTargetLang(gs.githubFeedTargetLang, 'en');
+    }
+    if (typeof gs.githubFeedAutoMode === 'string' && VALID_X_AUTO_MODES.has(gs.githubFeedAutoMode as XFeedAutoMode)) {
+      safeGlobal.githubFeedAutoMode = gs.githubFeedAutoMode as XFeedAutoMode;
+      safeGlobal.githubFeedAutoModeUserSet = true;
     }
     if (typeof gs.catchupTargetLang === 'string' && isActiveTargetLang(gs.catchupTargetLang)) {
       safeGlobal.catchupTargetLang = normalizeActiveTargetLang(gs.catchupTargetLang, 'en');

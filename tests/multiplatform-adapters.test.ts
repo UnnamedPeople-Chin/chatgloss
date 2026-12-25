@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveSiteAdapter } from '../src/content/adapters';
 import { DiscordWebAdapter } from '../src/content/adapters/discord-web';
+import { extractCleanMessageText } from '../src/content/adapters/sanitize';
 import { ThreadsAdapter } from '../src/content/adapters/threads';
 import { WhatsAppWebAdapter } from '../src/content/adapters/whatsapp-web';
 import { XTwitterAdapter } from '../src/content/adapters/x-twitter';
+import { renderErrorState } from '../src/content/replacer';
 import {
   ComposeTextObserver,
   computeVisibleAnchorRect,
@@ -1241,6 +1243,51 @@ describe('Multi-platform adapters (X, Discord, WhatsApp)', () => {
     } finally {
       overlay.destroy();
     }
+  });
+
+  it('never extracts ChatGloss-owned error overlays inside Threads Tier 2 or X Tier 3 cards', () => {
+    // Threads Tier 2 card without dir="auto" or [lang]
+    document.body.innerHTML = `
+      <main>
+        <div data-pressable-container="true" id="threads-tier2-card">
+          <a href="/@user/post/Q1"><time>50 menit</time></a>
+          <span id="tier2-quote-text">哎哟喂呀</span>
+        </div>
+      </main>
+    `;
+    const adapter = new ThreadsAdapter();
+    const tier2El = document.getElementById('tier2-quote-text')!;
+    expect(adapter.extractFeedItems(document)[0]?.textContainer).toBe(tier2El);
+
+    renderErrorState(tier2El, 'h-t2', 'Gagal menghubungi layanan terjemahan.', () => {});
+
+    const errorLabels = tier2El.querySelectorAll<HTMLElement>('.tgtr-error > span:not(.tgtr-error-icon)');
+    expect(errorLabels).toHaveLength(1);
+    expect(extractCleanMessageText(errorLabels[0]!)).toBe('');
+
+    const threadsItems = adapter.extractFeedItems(document);
+    expect(threadsItems).toHaveLength(1);
+    expect(threadsItems[0]!.textContainer).toBe(tier2El);
+    expect(threadsItems[0]!.plainText).toBe('哎哟喂呀');
+
+    // X Tier 3 card without [data-testid="tweetText"] or [lang]
+    document.body.innerHTML = `
+      <main>
+        <div data-testid="primaryColumn">
+          <article id="x-tier3-card">
+            <a href="/user/status/777"><time>1h</time></a>
+            <div><p id="x-tier3-text">Hello world from X tier three block</p></div>
+          </article>
+        </div>
+      </main>
+    `;
+    const xTier3El = document.getElementById('x-tier3-text')!;
+    renderErrorState(xTier3El, 'h-x3', 'Gagal menghubungi layanan terjemahan.', () => {});
+
+    const xItems = new XTwitterAdapter().extractTweetItems(document);
+    expect(xItems).toHaveLength(1);
+    expect(xItems[0]!.textContainer).toBe(xTier3El);
+    expect(xItems[0]!.plainText).toBe('Hello world from X tier three block');
   });
 
   it('TranslationCache resolves safely even when IndexedDB is unavailable or blocked', async () => {

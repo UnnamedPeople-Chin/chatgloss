@@ -17,7 +17,7 @@ export function hashText(input: string): string {
   return `${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}`;
 }
 
-const MULTI_SITE_KEY_RE = /^(x|threads|discord|whatsapp):[a-z0-9_@.:/-]{1,128}$/i;
+const MULTI_SITE_KEY_RE = /^(x|threads|discord|whatsapp|github):[a-z0-9_@.:/-]{1,128}$/i;
 
 export function getChatKeySiteId(chatKey: string | null | undefined): SiteId {
   if (!chatKey) return 'telegram';
@@ -26,6 +26,7 @@ export function getChatKeySiteId(chatKey: string | null | undefined): SiteId {
   if (lower.startsWith('threads:')) return 'threads';
   if (lower.startsWith('discord:')) return 'discord';
   if (lower.startsWith('whatsapp:')) return 'whatsapp';
+  if (lower.startsWith('github:')) return 'github';
   return 'telegram';
 }
 

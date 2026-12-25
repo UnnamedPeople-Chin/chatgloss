@@ -21,6 +21,8 @@ export interface TranslatedRecord {
 const URL_SPLIT_REGEX = /(https?:\/\/[^\s<>()]+)/gi;
 const META_CHILD_SELECTOR =
   '.MessageMeta, .message-meta, .time, .time-inner, reactions-element, .reactions, .Reactions';
+const LI_NESTED_CHILD_SELECTOR =
+  'ul, ol, pre, .highlight, .snippet-clipboard-content, table, blockquote, details, .markdown-alert';
 
 const expectedTextNodeValues = new WeakMap<Text, string>();
 const activeRecordsByContainer = new WeakMap<HTMLElement, TranslatedRecord>();
@@ -60,9 +62,13 @@ function restoreOriginalDir(container: HTMLElement): void {
 }
 
 function insertBeforeMetaOrAppend(container: HTMLElement, el: HTMLElement): void {
+  const isListItem = container.tagName === 'LI';
   for (let i = 0; i < container.children.length; i++) {
     const child = container.children[i];
-    if (child && child.matches(META_CHILD_SELECTOR)) {
+    if (
+      child &&
+      (child.matches(META_CHILD_SELECTOR) || (isListItem && child.matches(LI_NESTED_CHILD_SELECTOR)))
+    ) {
       container.insertBefore(el, child);
       return;
     }
@@ -206,7 +212,7 @@ export function renderErrorState(
   container: HTMLElement,
   hash: string,
   errorText: string,
-  onRetry: () => void,
+  onRetry?: () => void,
 ): void {
   activeRecordsByContainer.get(container)?.hoverAbort?.abort();
   removeOwnedChildren(container);
@@ -229,16 +235,18 @@ export function renderErrorState(
   label.textContent = errorText || t('replacer_failed');
   bar.append(icon, label);
 
-  const retryBtn = document.createElement('button');
-  retryBtn.type = 'button';
-  retryBtn.className = 'tgtr-inline-btn';
-  retryBtn.textContent = t('btn_retry');
-  retryBtn.addEventListener('click', (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    onRetry();
-  });
-  bar.appendChild(retryBtn);
+  if (onRetry) {
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'tgtr-inline-btn';
+    retryBtn.textContent = t('btn_retry');
+    retryBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onRetry();
+    });
+    bar.appendChild(retryBtn);
+  }
 
   insertBeforeMetaOrAppend(container, bar);
 }

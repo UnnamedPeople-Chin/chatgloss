@@ -1,4 +1,4 @@
-import { getBrowserApi } from '../shared/browser-api';
+import { getBrowserApi, isExtensionContextInvalidatedError } from '../shared/browser-api';
 import { computeGlossarySignature, resolveActiveGlossary } from '../shared/glossary';
 import { hashText } from '../shared/hash';
 import { resolveUiLocale, setActiveUiLocale, t } from '../shared/i18n';
@@ -51,7 +51,7 @@ import {
 } from './adapters';
 import { applyAiTextToRecord, ContentAiBridge } from './ai-helper';
 import { captureAvatarDataUrlAsync } from './adapters/avatar';
-import { makeCacheKey, TranslationCache } from './cache';
+import { makeCacheKey, packSegments, TranslationCache, unpackSegments } from './cache';
 import { CatchupPanel } from './catchup-panel';
 import { FloatingChatPill } from './chat-pill';
 import {
@@ -86,8 +86,12 @@ import {
 import {
   applyTranslatedSegmentValue,
   collectTranslatableSegments,
+  decodeSegmentsPartially,
   decodeTranslatedSegments,
   encodeSegmentsForTranslation,
+  fillFromFlatTranslation,
+  joinTranslatedSegments,
+  segmentsCacheText,
   type TextSegment,
 } from './segments';
 import { XFeedController } from './x-feed';
@@ -140,6 +144,7 @@ export class TeleGlossController {
   private sessionNonce = 0;
   private sidebarNonce = 0;
   private destroyed = false;
+  private contextInvalidated = false;
   private catchupNonce = 0;
   private catchupLang: ActiveTargetLang = 'en';
   private catchupSnapshot: {
@@ -414,6 +419,7 @@ export class TeleGlossController {
 
   async start(): Promise<void> {
     this.destroyed = false;
+    this.contextInvalidated = false;
     this.lastHref = window.location.href;
     await this.reloadSettings();
     this.registerRuntimeMessages();
@@ -1306,6 +1312,10 @@ export class TeleGlossController {
             for (const previewItem of previews) {
               void this.processMessage(previewItem);
             }
+            const extras = this.adapter.extractExtraItemsFromBubble?.(bubble) ?? [];
+            for (const extraItem of extras) {
+              void this.processMessage(extraItem);
+            }
           }
         },
         {
@@ -1361,7 +1371,30 @@ export class TeleGlossController {
     this.scheduleSidebarScan(true);
   }
 
+  private handleContextInvalidated(): void {
+    if (this.contextInvalidated) return;
+    this.contextInvalidated = true;
+    if (this.scanTimer !== null) {
+      window.clearTimeout(this.scanTimer);
+      this.scanTimer = null;
+    }
+    if (this.sidebarScanTimer !== null) {
+      window.clearTimeout(this.sidebarScanTimer);
+      this.sidebarScanTimer = null;
+    }
+    if (this.chromeScanTimer !== null) {
+      window.clearTimeout(this.chromeScanTimer);
+      this.chromeScanTimer = null;
+    }
+    this.listObserver?.disconnect();
+    this.chatsContainerObserver?.disconnect();
+    this.sidebarObserver?.disconnect();
+    this.rootObserver?.disconnect();
+    this.intersectionObserver?.disconnect();
+  }
+
   private scheduleSidebarScan(forceImmediate: boolean): void {
+    if (this.contextInvalidated) return;
     const sidebarRoot = this.observedSidebarEl ?? this.adapter.getSidebarContainer?.() ?? null;
     if (!this.isSiteEnabled()) {
       if (this.sidebarScanTimer !== null) {
@@ -1389,7 +1422,7 @@ export class TeleGlossController {
   }
 
   private scheduleChromeScan(): void {
-    if (!this.isSiteEnabled() || this.getEffectiveTargetLang() === 'off') return;
+    if (this.contextInvalidated || !this.isSiteEnabled() || this.getEffectiveTargetLang() === 'off') return;
     if (this.chromeScanTimer !== null) return;
     this.chromeScanTimer = window.setTimeout(() => {
       this.chromeScanTimer = null;
@@ -1477,7 +1510,7 @@ export class TeleGlossController {
   }
 
   private scheduleScan(forceImmediate: boolean): void {
-    if (!this.isSiteEnabled() || this.getEffectiveTargetLang() === 'off') return;
+    if (this.contextInvalidated || !this.isSiteEnabled() || this.getEffectiveTargetLang() === 'off') return;
     if (forceImmediate) {
       if (this.scanTimer !== null) {
         window.clearTimeout(this.scanTimer);
@@ -1502,7 +1535,7 @@ export class TeleGlossController {
   }
 
   private scanVisibleMessages(): void {
-    if (!this.isSiteEnabled()) return;
+    if (this.contextInvalidated || !this.isSiteEnabled()) return;
     const targetLang = this.getEffectiveTargetLang();
     if (targetLang === 'off') return;
 
@@ -1517,7 +1550,8 @@ export class TeleGlossController {
     const services = this.adapter.findServiceMessages?.(root) ?? [];
     const polls = this.adapter.findPollItems?.(root) ?? [];
     const previews = this.adapter.findLinkPreviewItems?.(root) ?? [];
-    const items = messages.concat(quotes, services, polls, previews);
+    const extras = this.adapter.findExtraItems?.(root) ?? [];
+    const items = messages.concat(quotes, services, polls, previews, extras);
     const vh = window.innerHeight || 900;
 
     for (const item of items) {
@@ -1550,7 +1584,7 @@ export class TeleGlossController {
       chatKeys?: string[];
     },
   ): Promise<void> {
-    if (!this.isSiteEnabled()) return;
+    if (this.contextInvalidated || !this.isSiteEnabled()) return;
     const targetLang = override?.targetLang ?? this.getEffectiveTargetLang();
     if (targetLang === 'off') return;
     const sourceFilter = override?.sourceFilter ?? this.getEffectiveSourceFilter();
@@ -1626,13 +1660,14 @@ export class TeleGlossController {
     const originalFragment = cloneSanitizedOriginal(textContainer, msg.preserveMetaSelector);
     const nonce = isSidebar ? this.sidebarNonce : this.sessionNonce;
     const currentNonce = () => (isSidebar ? this.sidebarNonce : this.sessionNonce);
-    const cacheKey = makeCacheKey(this.settings.provider, targetLang, encodedText, segments.length, glossarySig);
+    const cacheText = segmentsCacheText(segments);
+    const cacheKey = makeCacheKey(this.settings.provider, targetLang, cacheText, segments.length, glossarySig);
     const cached = !forceRetry ? await this.cache.get(cacheKey) : null;
 
     if (nonce !== currentNonce() || !textContainer.isConnected) return;
 
     if (cached) {
-      const cachedDecoded = decodeTranslatedSegments(cached.translatedText, segments.length);
+      const cachedDecoded = unpackSegments(cached.translatedText, segments.length);
       if (cachedDecoded) {
         this.applyResult(
           msg,
@@ -1681,16 +1716,16 @@ export class TeleGlossController {
         return;
       }
 
-      let decoded = decodeTranslatedSegments(res.translatedText, segments.length);
+      const partial = decodeSegmentsPartially(res.translatedText, segments);
+      const missing = segments.filter((_, i) => partial[i] === undefined);
       let detectedSourceLang = res.detectedSourceLang;
-      let cachePayload = res.translatedText;
 
-      if (!decoded) {
-        if (segments.length <= 48) {
+      if (missing.length > 0) {
+        if (missing.length <= 48) {
           const fallback = await this.translateSegmentsWithFallback(
             msg,
             hash,
-            segments,
+            missing,
             targetLang,
             activeGlossary,
             nonce,
@@ -1698,9 +1733,8 @@ export class TeleGlossController {
             override,
           );
           if (!fallback) return;
-          decoded = fallback.decoded;
-          detectedSourceLang = fallback.detectedSourceLang;
-          cachePayload = decoded.map((d, i) => `⟦${i}⟧ ${d}`).join('\n');
+          fillFromFlatTranslation(segments, partial, missing, fallback.decoded);
+          if (missing.length === segments.length) detectedSourceLang = fallback.detectedSourceLang;
         } else {
           if (!isCompact) {
             renderErrorState(
@@ -1714,9 +1748,10 @@ export class TeleGlossController {
         }
       }
 
+      const decoded = partial as string[];
       await this.cache.set({
         key: cacheKey,
-        translatedText: cachePayload,
+        translatedText: packSegments(decoded),
         detectedSourceLang,
         provider: res.provider,
       });
@@ -1734,8 +1769,15 @@ export class TeleGlossController {
         isSidebar,
         expectedRowPeerId,
       );
-    } catch {
+    } catch (err) {
       if (nonce !== currentNonce() || !textContainer.isConnected) return;
+      if (isExtensionContextInvalidatedError(err)) {
+        this.handleContextInvalidated();
+        if (!isCompact) {
+          renderErrorState(textContainer, hash, t('replacer_ext_reloaded'));
+        }
+        return;
+      }
       if (!isCompact) {
         renderErrorState(
           textContainer,
@@ -1795,7 +1837,7 @@ export class TeleGlossController {
 
       const chunkRes = await getBrowserApi().sendMessage<TranslateResponseMessage>({
         type: 'TRANSLATE_REQUEST',
-        text: encodeSegmentsForTranslation(chunk),
+        text: encodeSegmentsForTranslation(chunk, true),
         targetLang,
         ...(activeGlossary.length > 0 ? { glossary: activeGlossary } : {}),
       } satisfies TranslateRequestMessage);
@@ -1919,7 +1961,7 @@ export class TeleGlossController {
       return;
     }
 
-    const joinedTranslated = decodedSegments.join('\n');
+    const joinedTranslated = joinTranslatedSegments(segments, decodedSegments);
     const shouldApply = shouldApplyTranslation(
       originalPlainText,
       joinedTranslated,
@@ -2501,7 +2543,7 @@ export class TeleGlossController {
 function bootstrap(): void {
   const adapter = resolveSiteAdapter();
   if (!adapter) return;
-  if (adapter.siteId === 'x' || adapter.siteId === 'threads') {
+  if (adapter.siteId === 'x' || adapter.siteId === 'threads' || adapter.siteId === 'github') {
     const feedController = new XFeedController(adapter as FeedSiteAdapter);
     void feedController.start();
     return;

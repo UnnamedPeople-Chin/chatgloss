@@ -60,6 +60,7 @@
   font-family: inherit;
   font-size: 0.6875rem;
   font-weight: 600;
+  font-style: normal;
   letter-spacing: 0.02em;
   line-height: 1.25;
   vertical-align: middle;
@@ -288,6 +289,11 @@ html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-pe
   direction: ltr !important;
 }
 
+.tgtr-gh-manual-bar {
+  display: flex !important;
+  margin: 0 0 10px 0 !important;
+}
+
 .tgtr-x-translate-btn {
   appearance: none;
   display: inline-flex;
@@ -302,6 +308,7 @@ html:not([data-tgtr-surface-theme="dark"]):not(.theme-dark):not(.night) .tgtr-pe
   font-family: inherit;
   font-size: 0.72rem;
   font-weight: 600;
+  font-style: normal;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;

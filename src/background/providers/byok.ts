@@ -19,6 +19,7 @@ function buildLlmSystemPrompt(targetLang: string, glossary?: GlossaryEntry[]): s
   const parts = [
     `You translate chat and social feed messages into ${langName}.`,
     'Preserve line breaks, emojis, scores like [1-0], placeholders like [[TG0]], and numbered segment markers like ⟦0⟧, ⟦1⟧ verbatim at the start of their segments.',
+    'Tags like <a1>...</a1> mark links or formatting inside a sentence: translate the whole sentence naturally, keep every tag around the matching words, and keep the tags in their original order.',
     'Translate sports/football shorthand naturally (e.g. Arabic د29 -> Menit 29 / 29\', هدف التعادل -> Gol penyeimbang / Equalizer).',
     'If the message is already in the target language or casual Indonesian slang when target is Indonesian, return the original text unchanged.',
   ];

@@ -160,10 +160,13 @@ const siteXCheck = document.getElementById('site-x') as HTMLInputElement;
 const siteThreadsCheck = document.getElementById('site-threads') as HTMLInputElement;
 const siteDiscordCheck = document.getElementById('site-discord') as HTMLInputElement;
 const siteWhatsappCheck = document.getElementById('site-whatsapp') as HTMLInputElement;
+const siteGithubCheck = document.getElementById('site-github') as HTMLInputElement;
 const xFeedAutoModeSelect = document.getElementById('x-feed-auto-mode') as HTMLSelectElement;
 const xFeedTargetLangSelect = document.getElementById('x-feed-target-lang') as HTMLSelectElement;
 const threadsFeedAutoModeSelect = document.getElementById('threads-feed-auto-mode') as HTMLSelectElement;
 const threadsFeedTargetLangSelect = document.getElementById('threads-feed-target-lang') as HTMLSelectElement;
+const githubFeedAutoModeSelect = document.getElementById('github-feed-auto-mode') as HTMLSelectElement;
+const githubFeedTargetLangSelect = document.getElementById('github-feed-target-lang') as HTMLSelectElement;
 const baseUrlWrap = document.getElementById('base-url-wrap') as HTMLElement;
 const modelWrap = document.getElementById('model-wrap') as HTMLElement;
 const deeplTierWrap = document.getElementById('deepl-tier-wrap') as HTMLElement;
@@ -555,6 +558,7 @@ function renderSiteFilterPills(): void {
     threads: 0,
     discord: 0,
     whatsapp: 0,
+    github: 0,
   };
   for (const rule of allRules) {
     const s = rule.siteId ?? getChatKeySiteId(rule.chatKey);
@@ -569,6 +573,7 @@ function renderSiteFilterPills(): void {
     { id: 'whatsapp', label: 'WhatsApp', count: counts.whatsapp },
     { id: 'x', label: 'X', count: counts.x },
     { id: 'threads', label: 'Threads', count: counts.threads },
+    { id: 'github', label: 'GitHub', count: counts.github },
   ];
 
   for (const def of defs) {
@@ -741,11 +746,13 @@ function renderChannels(): void {
         ? 'X'
         : siteId === 'threads'
           ? 'Threads'
-          : siteId === 'discord'
-            ? 'Discord'
-            : siteId === 'whatsapp'
-              ? 'WhatsApp'
-              : 'Telegram';
+          : siteId === 'github'
+            ? 'GitHub'
+            : siteId === 'discord'
+              ? 'Discord'
+              : siteId === 'whatsapp'
+                ? 'WhatsApp'
+                : 'Telegram';
     const key = document.createElement('div');
     key.className = 'channel-key';
     key.textContent = formatChannelKeyDisplay(rule.chatKey);
@@ -1019,6 +1026,7 @@ function applyUiLocaleAndRender(pref: UiLocale): void {
 
   populateFeedLangSelect(xFeedTargetLangSelect);
   populateFeedLangSelect(threadsFeedTargetLangSelect);
+  populateFeedLangSelect(githubFeedTargetLangSelect);
   populateGlossaryScopeSelect();
   populateGlossaryLangSelect();
 
@@ -1436,6 +1444,7 @@ async function init(): Promise<void> {
   populateQuickLangSelects();
   populateFeedLangSelect(xFeedTargetLangSelect);
   populateFeedLangSelect(threadsFeedTargetLangSelect);
+  populateFeedLangSelect(githubFeedTargetLangSelect);
   populateGlossaryScopeSelect();
   populateGlossaryLangSelect();
   syncGlossaryTargetField();
@@ -1454,6 +1463,7 @@ async function init(): Promise<void> {
   siteThreadsCheck.checked = settings.enabledSites?.threads !== false;
   siteDiscordCheck.checked = settings.enabledSites?.discord !== false;
   siteWhatsappCheck.checked = settings.enabledSites?.whatsapp !== false;
+  siteGithubCheck.checked = settings.enabledSites?.github !== false;
   xFeedAutoModeSelect.value = settings.xFeedAutoMode ?? 'all-foreign';
   xFeedTargetLangSelect.value = settings.xFeedEnabled
     ? normalizeActiveTargetLang(settings.xFeedTargetLang, 'en')
@@ -1461,6 +1471,10 @@ async function init(): Promise<void> {
   threadsFeedAutoModeSelect.value = settings.threadsFeedAutoMode ?? 'all-foreign';
   threadsFeedTargetLangSelect.value = settings.threadsFeedEnabled
     ? normalizeActiveTargetLang(settings.threadsFeedTargetLang, 'en')
+    : 'off';
+  githubFeedAutoModeSelect.value = settings.githubFeedAutoMode ?? 'all-foreign';
+  githubFeedTargetLangSelect.value = settings.githubFeedEnabled
+    ? normalizeActiveTargetLang(settings.githubFeedTargetLang, 'en')
     : 'off';
 
   providerSelect.value = settings.provider;
@@ -1705,6 +1719,7 @@ async function saveSiteSwitches(): Promise<void> {
       threads: siteThreadsCheck.checked,
       discord: siteDiscordCheck.checked,
       whatsapp: siteWhatsappCheck.checked,
+      github: siteGithubCheck.checked,
     },
   });
   notify(t('gen_toast_sites'));
@@ -1715,6 +1730,7 @@ siteXCheck.addEventListener('change', () => void saveSiteSwitches());
 siteThreadsCheck.addEventListener('change', () => void saveSiteSwitches());
 siteDiscordCheck.addEventListener('change', () => void saveSiteSwitches());
 siteWhatsappCheck.addEventListener('change', () => void saveSiteSwitches());
+siteGithubCheck.addEventListener('change', () => void saveSiteSwitches());
 
 xFeedAutoModeSelect.addEventListener('change', async () => {
   await saveGlobalSettings({
@@ -1747,6 +1763,24 @@ threadsFeedTargetLangSelect.addEventListener('change', async () => {
       : { threadsFeedEnabled: true, threadsFeedTargetLang: val },
   );
   notify(t('gen_toast_threads_lang'));
+});
+
+githubFeedAutoModeSelect.addEventListener('change', async () => {
+  await saveGlobalSettings({
+    githubFeedAutoMode: githubFeedAutoModeSelect.value as XFeedAutoMode,
+    githubFeedAutoModeUserSet: true,
+  });
+  notify(t('gen_toast_github_mode'));
+});
+
+githubFeedTargetLangSelect.addEventListener('change', async () => {
+  const val = normalizeTargetLang(githubFeedTargetLangSelect.value) ?? 'off';
+  await saveGlobalSettings(
+    val === 'off'
+      ? { githubFeedEnabled: false }
+      : { githubFeedEnabled: true, githubFeedTargetLang: val },
+  );
+  notify(t('gen_toast_github_lang'));
 });
 
 providerSelect.addEventListener('change', () => {

@@ -1,7 +1,7 @@
 import type { ActiveTargetLang, TargetLang } from './languages';
 
 export type { ActiveTargetLang, TargetLang } from './languages';
-export type SiteId = 'telegram' | 'x' | 'threads' | 'discord' | 'whatsapp';
+export type SiteId = 'telegram' | 'x' | 'threads' | 'discord' | 'whatsapp' | 'github';
 export type PillAnchorX = 'left' | 'right';
 export type PillAnchorY = 'top' | 'bottom';
 
@@ -31,6 +31,7 @@ export interface EnabledSites {
   threads: boolean;
   discord: boolean;
   whatsapp: boolean;
+  github: boolean;
 }
 
 export interface GlossaryEntry {
@@ -79,6 +80,11 @@ export interface GlobalSettings {
   threadsFeedTargetLang: ActiveTargetLang;
   threadsFeedAutoMode: XFeedAutoMode;
   threadsFeedUserSet?: boolean;
+  githubFeedEnabled: boolean;
+  githubFeedTargetLang: ActiveTargetLang;
+  githubFeedAutoMode: XFeedAutoMode;
+  githubFeedAutoModeUserSet?: boolean;
+  githubFeedUserSet?: boolean;
   catchupTargetLang: ActiveTargetLang;
 }
 
@@ -108,6 +114,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
     threads: true,
     discord: true,
     whatsapp: true,
+    github: true,
   },
   xFeedEnabled: false,
   xFeedTargetLang: 'en',
@@ -118,6 +125,11 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   threadsFeedTargetLang: 'en',
   threadsFeedAutoMode: 'all-foreign',
   threadsFeedUserSet: false,
+  githubFeedEnabled: false,
+  githubFeedTargetLang: 'en',
+  githubFeedAutoMode: 'all-foreign',
+  githubFeedAutoModeUserSet: false,
+  githubFeedUserSet: false,
   catchupTargetLang: 'en',
 };
 
@@ -152,7 +164,7 @@ export type TranslateResponseMessage =
 
 export interface ActiveChatState {
   supported: boolean;
-  client: 'telegram-web-a' | 'telegram-web-k' | 'x-twitter' | 'threads-web' | 'discord-web' | 'whatsapp-web' | 'unknown';
+  client: 'telegram-web-a' | 'telegram-web-k' | 'x-twitter' | 'threads-web' | 'discord-web' | 'whatsapp-web' | 'github-web' | 'unknown';
   siteId?: SiteId;
   mode?: 'chat' | 'feed';
   xFeedAutoMode?: XFeedAutoMode;

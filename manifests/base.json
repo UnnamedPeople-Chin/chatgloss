@@ -17,6 +17,7 @@
     "https://www.threads.net/*",
     "https://discord.com/*",
     "https://web.whatsapp.com/*",
+    "https://github.com/*",
     "https://translate.googleapis.com/*"
   ],
   "icons": {
@@ -51,7 +52,8 @@
         "https://threads.net/*",
         "https://www.threads.net/*",
         "https://discord.com/channels/*",
-        "https://web.whatsapp.com/*"
+        "https://web.whatsapp.com/*",
+        "https://github.com/*"
       ],
       "js": ["content.js"],
       "css": ["content.css"],

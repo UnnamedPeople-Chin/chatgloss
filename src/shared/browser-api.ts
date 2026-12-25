@@ -129,6 +129,11 @@ export function setBrowserApiForTests(api: BrowserApiLike | null): void {
   overrideApi = api;
 }
 
+export function isExtensionContextInvalidatedError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return /extension context invalidated|context invalidated/i.test(msg);
+}
+
 export function getBrowserApi(): BrowserApiLike {
   if (overrideApi) return overrideApi;
   const ns = getNamespace();

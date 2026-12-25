@@ -106,6 +106,10 @@ export async function getGlobalSettings(): Promise<GlobalSettings> {
     saved.threadsFeedEnabled === true && saved.threadsFeedUserSet !== true
       ? false
       : (saved.threadsFeedEnabled ?? DEFAULT_GLOBAL_SETTINGS.threadsFeedEnabled);
+  const migratedGithubMode =
+    saved.githubFeedAutoMode === 'non-latin' && saved.githubFeedAutoModeUserSet !== true
+      ? 'all-foreign'
+      : (saved.githubFeedAutoMode ?? DEFAULT_GLOBAL_SETTINGS.githubFeedAutoMode);
   const catchupTargetLang = normalizeActiveTargetLang(
     saved.catchupTargetLang,
     DEFAULT_GLOBAL_SETTINGS.catchupTargetLang,
@@ -117,6 +121,10 @@ export async function getGlobalSettings(): Promise<GlobalSettings> {
   const threadsFeedTargetLang = normalizeActiveTargetLang(
     saved.threadsFeedTargetLang,
     DEFAULT_GLOBAL_SETTINGS.threadsFeedTargetLang,
+  );
+  const githubFeedTargetLang = normalizeActiveTargetLang(
+    saved.githubFeedTargetLang,
+    DEFAULT_GLOBAL_SETTINGS.githubFeedTargetLang,
   );
   const uiLocale: UiLocale =
     typeof saved.uiLocale === 'string' && VALID_UI_LOCALES.has(saved.uiLocale as UiLocale)
@@ -133,6 +141,9 @@ export async function getGlobalSettings(): Promise<GlobalSettings> {
     xFeedTargetLang,
     threadsFeedEnabled: migratedThreadsEnabled,
     threadsFeedTargetLang,
+    githubFeedEnabled: saved.githubFeedEnabled ?? DEFAULT_GLOBAL_SETTINGS.githubFeedEnabled,
+    githubFeedTargetLang,
+    githubFeedAutoMode: migratedGithubMode,
     catchupTargetLang,
     byokModel: migratedModel,
     enabledSites: {
@@ -156,6 +167,14 @@ export async function saveGlobalSettings(patch: Partial<GlobalSettings>): Promis
     patch.threadsFeedEnabled !== undefined && patch.threadsFeedUserSet === undefined
       ? true
       : (patch.threadsFeedUserSet ?? current.threadsFeedUserSet);
+  const githubFeedAutoModeUserSet =
+    patch.githubFeedAutoMode !== undefined && patch.githubFeedAutoModeUserSet === undefined
+      ? true
+      : (patch.githubFeedAutoModeUserSet ?? current.githubFeedAutoModeUserSet);
+  const githubFeedUserSet =
+    patch.githubFeedEnabled !== undefined && patch.githubFeedUserSet === undefined
+      ? true
+      : (patch.githubFeedUserSet ?? current.githubFeedUserSet);
   const normalizedQuick =
     patch.quickLangs !== undefined
       ? normalizeQuickLangs(patch.quickLangs, current.quickLangs)
@@ -167,6 +186,8 @@ export async function saveGlobalSettings(patch: Partial<GlobalSettings>): Promis
     ...(xFeedAutoModeUserSet !== undefined ? { xFeedAutoModeUserSet } : {}),
     ...(xFeedUserSet !== undefined ? { xFeedUserSet } : {}),
     ...(threadsFeedUserSet !== undefined ? { threadsFeedUserSet } : {}),
+    ...(githubFeedAutoModeUserSet !== undefined ? { githubFeedAutoModeUserSet } : {}),
+    ...(githubFeedUserSet !== undefined ? { githubFeedUserSet } : {}),
     enabledSites: {
       ...current.enabledSites,
       ...(patch.enabledSites ?? {}),
@@ -656,7 +677,7 @@ export function onChatAvatarsChanged(callback: () => void): () => void {
   });
 }
 
-const VALID_SITE_IDS = new Set<SiteId>(['telegram', 'x', 'threads', 'discord', 'whatsapp']);
+const VALID_SITE_IDS = new Set<SiteId>(['telegram', 'x', 'threads', 'discord', 'whatsapp', 'github']);
 
 function clampPillOffset(raw: unknown, fallback: number): number {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;

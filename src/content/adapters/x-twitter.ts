@@ -1,12 +1,12 @@
 import { hashText } from '../../shared/hash';
 import { hasNonLatinScript } from '../filter';
-import { detectOriginalDir, extractCleanMessageText } from './sanitize';
+import { detectOriginalDir, extractCleanMessageText, hasNonOwnedDescendant } from './sanitize';
 import type { ExtractedFeedItem, ExtractedMessage, FeedSiteAdapter } from './types';
 
 const X_META_SELECTOR = 'button, svg, time';
 const X_NON_LANGUAGE_CODES = new Set(['und', 'qme', 'zxx', 'art', 'qht', 'qam']);
 const X_EXCLUDED_CHROME_SELECTOR =
-  '[data-testid="sidebarColumn"], aside, [role="complementary"], nav, header[role="banner"], [role="tablist"], [contenteditable="true"], [role="textbox"]';
+  '[data-testid="sidebarColumn"], aside, [role="complementary"], nav, header[role="banner"], [role="tablist"], [contenteditable="true"], [role="textbox"], [data-tgtr-owned="true"]';
 const X_UI_BOILERPLATE_RE =
   /^(?:membalas\s+@|replying\s+to\s+@|diterjemahkan\s+dari|translated\s+from|tampilkan\s+(?:terjemahan|yang\s+asli|lebih\s+banyak|utas\s+ini)|show\s+(?:translation|original|more|this\s+thread)|terakhir\s+diedit|last\s+edited|lihat\s+statistik|view\s+post\s+engagements|diposting\s+ulang|reposted|disematkan|pinned|promosi|promoted|berlangganan|subscribe|apa\s+yang\s+sedang\s+terjadi|what\s+is\s+happening)/i;
 const X_STANDALONE_CTA_RE =
@@ -256,7 +256,7 @@ export class XTwitterAdapter implements FeedSiteAdapter {
         ) {
           continue;
         }
-        if (el.querySelector('article, [role="article"], [role="group"], time, button, [data-testid="User-Name"]')) {
+        if (hasNonOwnedDescendant(el, 'article, [role="article"], [role="group"], time, button, [data-testid="User-Name"]')) {
           continue;
         }
         const hasChildTextCandidate = Array.from(

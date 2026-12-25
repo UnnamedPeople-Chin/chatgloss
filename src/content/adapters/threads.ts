@@ -1,11 +1,11 @@
 import { hashText } from '../../shared/hash';
 import { hasNonLatinScript } from '../filter';
-import { detectOriginalDir, extractCleanMessageText } from './sanitize';
+import { detectOriginalDir, extractCleanMessageText, hasNonOwnedDescendant } from './sanitize';
 import type { ExtractedFeedItem, ExtractedMessage, FeedSiteAdapter } from './types';
 
 const THREADS_META_SELECTOR = 'button, [role="button"], svg, time';
 const THREADS_EXCLUDED_CHROME_SELECTOR =
-  'nav, [role="navigation"], aside, [role="complementary"], header[role="banner"], [role="tablist"], [contenteditable="true"], [role="textbox"]';
+  'nav, [role="navigation"], aside, [role="complementary"], header[role="banner"], [role="tablist"], [contenteditable="true"], [role="textbox"], [data-tgtr-owned="true"]';
 const THREADS_NON_LANGUAGE_CODES = new Set(['und', 'qme', 'zxx', 'art', 'qht', 'qam']);
 const THREADS_POST_ID_RE = /\/(?:post|t)\/([^/?#]+)/;
 
@@ -530,7 +530,8 @@ export class ThreadsAdapter implements FeedSiteAdapter {
       for (const el of tier2Candidates) {
         if (isInsideExcludedChrome(el) || isInsideInteractiveChildOfCard(el, card)) continue;
         if (
-          el.querySelector(
+          hasNonOwnedDescendant(
+            el,
             'div, p, article, [role="article"], [data-pressable-container="true"], [role="group"], time, button, [role="button"], svg',
           )
         ) {
@@ -656,7 +657,7 @@ export class ThreadsAdapter implements FeedSiteAdapter {
         const leafCandidates = messageScope.querySelectorAll<HTMLElement>('p, span, div');
         for (const el of leafCandidates) {
           if (isNestedOverlap(el) || isExcludedDmNode(el)) continue;
-          if (el.querySelector('div, p, span, a, button, [role="button"], time, svg')) continue;
+          if (hasNonOwnedDescendant(el, 'div, p, span, a, button, [role="button"], time, svg')) continue;
           const clean = extractCleanMessageText(el, THREADS_META_SELECTOR).replace(/\s+/g, ' ').trim();
           if (!isValidDmText(clean, el)) continue;
           if (

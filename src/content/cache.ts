@@ -22,7 +22,23 @@ export function makeCacheKey(
   segmentCount = 1,
   glossarySig = '',
 ): string {
-  return `v4:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
+  return `v5:s${segmentCount}:${provider}:${targetLang}:${glossarySig}:${hashText(plainText)}`;
+}
+
+/** Decoded segments are cached as JSON because the spacing inside a sentence matters. */
+export function packSegments(decoded: string[]): string {
+  return JSON.stringify(decoded);
+}
+
+export function unpackSegments(payload: string, expectedCount: number): string[] | null {
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return Array.isArray(parsed) && parsed.length === expectedCount && parsed.every((v) => typeof v === 'string')
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export class TranslationCache {

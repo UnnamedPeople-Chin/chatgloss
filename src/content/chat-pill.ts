@@ -57,6 +57,15 @@ export function getDefaultSitePillLayout(siteId?: SiteId, rightOffsetPx?: number
         collapsed: false,
         customPosition: false,
       };
+    case 'github':
+      return {
+        anchorX: 'right',
+        anchorY: 'bottom',
+        offsetX: 18,
+        offsetY: 18,
+        collapsed: false,
+        customPosition: false,
+      };
     case 'telegram':
     default:
       return {
