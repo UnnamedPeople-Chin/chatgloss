@@ -13,6 +13,42 @@ export const ID_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.1': {
+    summary:
+      'Memperbaiki kata yang sering salah diterjemahkan Google Translate Free di channel AI dan giveaway, serta menghadirkan terjemahan tombol inline keyboard ke Telegram Web A.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Tombol Inline Keyboard Telegram Web A',
+            text: 'Menerjemahkan tombol yang dipasang bot dan channel di bawah post, setara dengan Telegram Web K di 2.5.0. Tombol yang labelnya dari Telegram sendiri, seperti menyetujui atau menolak saran post, tidak diubah.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Nama Model AI',
+            text: 'Mempertahankan nama seperti `sonnet 5.5`, `Opus/sonnet 5/5.5`, dan `fable 5.2` apa adanya, bukan menjadi soneta atau dongeng. Tanpa nomor versi, kata tersebut tetap diterjemahkan seperti biasa, dan Glossary custom tetap diprioritaskan.',
+          },
+          {
+            lead: 'Kata "Prompt" dalam Bahasa Indonesia (Google Translate Free)',
+            text: 'Menampilkan `prompt`, bukan `perintah`, `petunjuk`, atau `promosi`, serta memahami salah ketik `promts` untuk semua bahasa target.',
+          },
+          {
+            lead: 'Istilah Giveaway Rusia (Google Translate Free)',
+            text: 'Membaca `уже разобрали` sebagai "sudah diambil" untuk langganan, akun, tiket, dan sejenisnya, bukan "dihapus".',
+          },
+          {
+            lead: 'Cache Baru',
+            text: 'Terjemahan yang tersimpan dari versi sebelumnya tidak dipakai lagi, sehingga hasil yang sudah diperbaiki langsung tampil.',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.0': {
     summary:
       'Menambahkan dukungan terjemahan GitHub Markdown dan Discussions yang aman terhadap kode, meningkatkan akurasi kalimat lintas tautan dan post campur bahasa, mencakup caption dokumen dan tombol keyboard inline Telegram Web K, serta mencegah error bertumpuk saat ekstensi dimuat ulang.',

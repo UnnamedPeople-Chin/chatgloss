@@ -13,6 +13,42 @@ export const ZH_CN_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.1': {
+    summary:
+      '修正 Google Translate Free 在 AI 与赠送活动频道中常译错的词语，并为 Telegram Web A 带来内联按钮翻译。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Telegram Web A 内联键盘按钮',
+            text: '翻译机器人和频道放在帖子下方的按钮，与 2.5.0 中的 Telegram Web K 一致。由 Telegram 自身提供文字的按钮（例如批准或拒绝投稿建议）保持不变。',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'AI 模型名称',
+            text: '保留 `sonnet 5.5`、`Opus/sonnet 5/5.5`、`fable 5.2` 等名称，不再译成十四行诗或寓言。没有版本号时仍按普通词语翻译，自定义术语表优先。',
+          },
+          {
+            lead: '印尼语中的“prompt”（Google Translate Free）',
+            text: '显示 `prompt`，而不是 `perintah`、`petunjuk` 或 `promosi`，并在所有目标语言中识别常见拼写错误 `promts`。',
+          },
+          {
+            lead: '俄语赠送活动用语（Google Translate Free）',
+            text: '对于订阅、账号、门票等，将 `уже разобрали` 理解为“已被领完”，而不是“已删除”。',
+          },
+          {
+            lead: '缓存更新',
+            text: '不再使用旧版本缓存的译文，修正后的内容会立即显示。',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.0': {
     summary:
       '新增代码安全的 GitHub Markdown 与 Discussions 翻译，升级跨链接整句翻译与混合语言二次补翻，补全 Telegram Web K 文档说明和内联按钮翻译，并防止错误提示递归嵌套。',

@@ -13,6 +13,42 @@ export const PT_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.1': {
+    summary:
+      'Corrige palavras que o Google Translate Free traduzia errado em canais de IA e sorteios e leva a tradução de botões inline ao Telegram Web A.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Botões inline no Telegram Web A',
+            text: 'Traduz os botões que bots e canais colocam abaixo de uma publicação, como o Telegram Web K desde a 2.5.0. Botões com rótulo do próprio Telegram, como aprovar ou recusar uma publicação sugerida, não mudam.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Nomes de modelos de IA',
+            text: 'Mantém nomes como `sonnet 5.5`, `Opus/sonnet 5/5.5` e `fable 5.2` em vez de transformá-los em sonetos e fábulas. Sem número de versão, continuam sendo traduzidos como palavras comuns, e o glossário personalizado tem prioridade.',
+          },
+          {
+            lead: '"Prompt" em indonésio (Google Translate Free)',
+            text: 'Mostra `prompt` em vez de `perintah`, `petunjuk` ou `promosi` e reconhece o erro de digitação `promts` em todos os idiomas de destino.',
+          },
+          {
+            lead: 'Expressões russas de sorteios (Google Translate Free)',
+            text: 'Interpreta `уже разобрали` como "já esgotaram" para assinaturas, contas, ingressos e itens parecidos, em vez de "excluído".',
+          },
+          {
+            lead: 'Cache renovado',
+            text: 'Traduções salvas por versões anteriores não são mais reutilizadas, então o texto corrigido aparece na hora.',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.0': {
     summary:
       'Adiciona traducao segura para codigo em GitHub Markdown e Discussions, aprimora frases com links e textos mistos, inclui legendas de documentos e botoes inline no Telegram Web K e protege os avisos de erro contra loops e recarregamentos.',

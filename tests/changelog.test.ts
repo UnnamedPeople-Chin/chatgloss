@@ -60,6 +60,7 @@ summary line two.
     const versions = releases.map((r) => r.version);
 
     expect(versions).toContain('Unreleased');
+    expect(versions).toContain('2.5.1');
     expect(versions).toContain('2.5.0');
     expect(versions).toContain('2.4.2');
     expect(versions).toContain('2.4.1');

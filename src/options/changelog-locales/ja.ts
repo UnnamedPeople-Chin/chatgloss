@@ -13,6 +13,42 @@ export const JA_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.1': {
+    summary:
+      'AI 系やプレゼント企画のチャンネルで Google Translate Free が誤訳しがちな語を修正し、Telegram Web A のインラインボタン翻訳に対応しました。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Telegram Web A のインラインボタン',
+            text: 'ボットやチャンネルが投稿の下に置くボタンを翻訳します（Telegram Web K は 2.5.0 で対応済み）。提案投稿の承認や拒否など、Telegram 自身が表示するボタンは変更しません。',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'AI モデル名',
+            text: '`sonnet 5.5`、`Opus/sonnet 5/5.5`、`fable 5.2` などの名前を詩や童話と訳さず、そのまま残します。バージョン番号がない場合は通常の単語として翻訳し、カスタム用語集を優先します。',
+          },
+          {
+            lead: 'インドネシア語の「prompt」（Google Translate Free）',
+            text: '`perintah`、`petunjuk`、`promosi` ではなく `prompt` と表示し、よくある誤字 `promts` もすべての翻訳先言語で認識します。',
+          },
+          {
+            lead: 'ロシア語のプレゼント企画表現（Google Translate Free）',
+            text: 'サブスクリプション、アカウント、チケットなどの `уже разобрали` を「削除された」ではなく「すでに配布終了」の意味で解釈します。',
+          },
+          {
+            lead: 'キャッシュの更新',
+            text: '以前のバージョンで保存された翻訳は再利用されないため、修正後の訳がすぐに表示されます。',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.0': {
     summary:
       'コードを保護する GitHub Markdown・Discussions 翻訳を追加し、リンク跨ぎの全文翻訳と混在スクリプト補完を強化、Telegram Web K のドキュメントキャプションとインラインボタンに対応し、エラー表示の再帰ループも解消しました。',

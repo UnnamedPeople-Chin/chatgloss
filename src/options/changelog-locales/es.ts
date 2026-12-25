@@ -13,6 +13,42 @@ export const ES_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.1': {
+    summary:
+      'Corrige palabras que Google Translate Free traducía mal en canales de IA y sorteos, y lleva la traducción de botones inline a Telegram Web A.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Botones inline en Telegram Web A',
+            text: 'Traduce los botones que bots y canales colocan debajo de una publicación, igual que Telegram Web K desde 2.5.0. Los botones que Telegram etiqueta por su cuenta, como aprobar o rechazar una publicación sugerida, no cambian.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Nombres de modelos de IA',
+            text: 'Conserva nombres como `sonnet 5.5`, `Opus/sonnet 5/5.5` y `fable 5.2` en lugar de convertirlos en sonetos y fábulas. Sin número de versión se siguen traduciendo como palabras normales, y el glosario personalizado tiene prioridad.',
+          },
+          {
+            lead: '"Prompt" en indonesio (Google Translate Free)',
+            text: 'Muestra `prompt` en lugar de `perintah`, `petunjuk` o `promosi`, y reconoce la errata `promts` en todos los idiomas de destino.',
+          },
+          {
+            lead: 'Expresiones rusas de sorteos (Google Translate Free)',
+            text: 'Interpreta `уже разобрали` como "ya se agotaron" para suscripciones, cuentas, entradas y similares, en lugar de "eliminado".',
+          },
+          {
+            lead: 'Caché renovada',
+            text: 'Las traducciones guardadas por versiones anteriores ya no se reutilizan, así que el texto corregido aparece de inmediato.',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.0': {
     summary:
       'Agrega traduccion segura para codigo en GitHub Markdown y Discussions, mejora oraciones divididas por enlaces y publicaciones bilingues, cubre leyendas de documentos y botones inline en Telegram Web K y blinda las tarjetas de error ante bucles y recargas.',

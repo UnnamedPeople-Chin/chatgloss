@@ -9,6 +9,19 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 ### Planned (V2.6+)
 - Safari Web Extension wrapper and customizable per-site keyboard shortcuts.
 
+## [2.5.1] - 2026-12-25
+
+Fixes words that Google Translate Free kept getting wrong in AI and giveaway channels, and brings inline keyboard button translation to Telegram Web A.
+
+### Added
+- **Telegram Web A Inline Keyboard Buttons:** Translates the buttons that bots and channels place under a post, matching what Telegram Web K got in 2.5.0. Buttons that Telegram labels itself, such as approving or declining a suggested post, stay as they are.
+
+### Fixed
+- **AI Model Names:** Keeps names such as `sonnet 5.5`, `Opus/sonnet 5/5.5`, and `fable 5.2` as written instead of turning them into poems and fairy tales. Without a version number they are still translated as ordinary words, and Custom Glossary entries take priority.
+- **"Prompt" in Indonesian (Google Translate Free):** Shows `prompt` instead of `perintah`, `petunjuk`, or `promosi`, and understands the common typo `promts` for every target language.
+- **Russian Giveaway Wording (Google Translate Free):** Reads `уже разобрали` as "already taken" for subscriptions, accounts, tickets, and similar items instead of "deleted".
+- **Fresh Cache:** Translations cached by earlier versions are no longer reused, so corrected wording shows up right away.
+
 ## [2.5.0] - 2026-12-25
 
 Adds code-safe GitHub Markdown and Discussions translation, upgrades inline sentence translation across links and mixed-script posts, brings Telegram Web K document captions and inline keyboard buttons into coverage, and hardens error overlays against recursion and extension reloads.
