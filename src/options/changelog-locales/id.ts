@@ -13,6 +13,29 @@ export const ID_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.2': {
+    summary:
+      'Memperbaiki post campur dua bahasa yang sebagian teksnya tetap tidak diterjemahkan, misalnya frasa Rusia di dalam post berbahasa Inggris.',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Sisa Teks Asing di Post Campuran (Google Translate Free)',
+            text: 'Mengirim ulang setiap baris campuran secara utuh, bukan hanya kata asingnya, memberi waktu tunggu lebih lama, dan mencoba lagi saat permintaan gagal.',
+          },
+          {
+            lead: 'Post Setengah Diterjemahkan Tidak Lagi Tersangkut',
+            text: 'Terjemahan yang belum lengkap tidak lagi disimpan di cache, dan pesan Telegram dilengkapi otomatis beberapa detik kemudian. Hasil tidak lengkap dari versi sebelumnya ikut dibuang.',
+          },
+          {
+            lead: 'Antigravity',
+            text: 'Mempertahankan nama produk ini apa adanya, tidak diterjemahkan.',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.1': {
     summary:
       'Memperbaiki kata yang sering salah diterjemahkan Google Translate Free di channel AI dan giveaway, serta menghadirkan terjemahan tombol inline keyboard ke Telegram Web A.',

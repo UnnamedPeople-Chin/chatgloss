@@ -9,6 +9,15 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 ### Planned (V2.6+)
 - Safari Web Extension wrapper and customizable per-site keyboard shortcuts.
 
+## [2.5.2] - 2026-12-25
+
+Fixes posts that mix two languages and kept showing part of the text untranslated, such as Russian phrases in an English post.
+
+### Fixed
+- **Leftover Foreign Text in Mixed Posts (Google Translate Free):** Sends each mixed line again as a whole instead of only the foreign words, allows more time for the reply, and tries again when a request fails.
+- **Half-Translated Posts No Longer Stick:** Incomplete translations are not cached anymore, and Telegram messages are completed automatically a few seconds later. Incomplete results cached by earlier versions are dropped.
+- **Antigravity:** Keeps the product name as written instead of translating it.
+
 ## [2.5.1] - 2026-12-25
 
 Fixes words that Google Translate Free kept getting wrong in AI and giveaway channels, and brings inline keyboard button translation to Telegram Web A.

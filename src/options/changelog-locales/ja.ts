@@ -13,6 +13,29 @@ export const JA_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.2': {
+    summary:
+      '2 つの言語が混在する投稿で、英語投稿内のロシア語など一部の文が未翻訳のまま残る問題を修正しました。',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: '混在投稿に残る外国語テキスト（Google Translate Free）',
+            text: '外国語の部分だけでなく混在した行全体を再送信し、応答をより長く待ち、リクエストが失敗した場合は再試行します。',
+          },
+          {
+            lead: '途中までの翻訳が残り続ける問題',
+            text: '不完全な翻訳はキャッシュされなくなり、Telegram のメッセージは数秒後に自動で補完されます。以前のバージョンで保存された不完全な結果も破棄されます。',
+          },
+          {
+            lead: 'Antigravity',
+            text: '製品名を翻訳せず、そのまま表示します。',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.1': {
     summary:
       'AI 系やプレゼント企画のチャンネルで Google Translate Free が誤訳しがちな語を修正し、Telegram Web A のインラインボタン翻訳に対応しました。',

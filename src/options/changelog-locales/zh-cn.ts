@@ -13,6 +13,29 @@ export const ZH_CN_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.2': {
+    summary:
+      '修复混合两种语言的帖子中部分文字未翻译的问题，例如英文帖子里的俄语短语。',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: '混合帖子中残留的外语文字（Google Translate Free）',
+            text: '将混合语言的整行重新发送，而不只是其中的外语词，同时延长等待时间，并在请求失败时重试。',
+          },
+          {
+            lead: '不再停留在只翻译一半的状态',
+            text: '不完整的译文不再写入缓存，Telegram 消息会在几秒后自动补全。旧版本缓存的不完整结果也会被丢弃。',
+          },
+          {
+            lead: 'Antigravity',
+            text: '保留该产品名称原文，不再翻译。',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.1': {
     summary:
       '修正 Google Translate Free 在 AI 与赠送活动频道中常译错的词语，并为 Telegram Web A 带来内联按钮翻译。',

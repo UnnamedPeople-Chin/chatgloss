@@ -13,6 +13,29 @@ export const PT_CHANGELOG_RELEASES: LocalizedReleaseMap = {
       },
     ],
   },
+  '2.5.2': {
+    summary:
+      'Corrige publicações que misturam dois idiomas e deixavam parte do texto sem tradução, como frases em russo em uma publicação em inglês.',
+    sections: [
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Texto estrangeiro restante em publicações mistas (Google Translate Free)',
+            text: 'Reenvia cada linha mista por inteiro, e não só as palavras estrangeiras, espera mais tempo pela resposta e tenta de novo quando uma solicitação falha.',
+          },
+          {
+            lead: 'Publicações traduzidas pela metade não ficam mais presas',
+            text: 'Traduções incompletas não são mais salvas em cache, e as mensagens do Telegram são completadas automaticamente alguns segundos depois. Resultados incompletos de versões anteriores são descartados.',
+          },
+          {
+            lead: 'Antigravity',
+            text: 'Mantém o nome do produto como foi escrito, sem traduzir.',
+          },
+        ],
+      },
+    ],
+  },
   '2.5.1': {
     summary:
       'Corrige palavras que o Google Translate Free traduzia errado em canais de IA e sorteios e leva a tradução de botões inline ao Telegram Web A.',

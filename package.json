@@ -1,6 +1,6 @@
 {
   "name": "telegloss",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "private": true,
   "type": "module",
   "description": "Cross-platform ChatGloss translator for Telegram, X, Threads, Discord, WhatsApp, and GitHub with 15+ target languages, 8 UI locales, non-destructive in-place replacement, Hybrid AI assist, and persistent rules.",
