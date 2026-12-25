@@ -6,8 +6,21 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 ## [Unreleased]
 
-### Planned (V2.5+)
+### Planned (V2.6+)
 - Safari Web Extension wrapper and customizable per-site keyboard shortcuts.
+
+## [2.5.0] - 2026-12-25
+
+Adds code-safe GitHub Markdown and Discussions translation, upgrades inline sentence translation across links and mixed-script posts, brings Telegram Web K document captions and inline keyboard buttons into coverage, and hardens error overlays against recursion and extension reloads.
+
+### Added
+- **GitHub Markdown & Discussions Support (`github.com`):** Translates READMEs, Issue/PR descriptions, Discussions, titles, tables, nested lists, and expandable `<details>` summaries in place while keeping `<pre>`, `<code>`, `<kbd>`, badges, and `<svg>` icons untouched. Starts opt-in in `Original`, defaults to `all-foreign` when activated, supports top-down Smart Catch-up, and adds comment `<textarea>` compose translation.
+- **Telegram Web K Document Captions & Inline Keyboard Buttons:** Extracts captions inside `.document-container > .document-message` (including grouped file posts without touching file names or sizes) and translates `.reply-markup-button-text` inline keyboard buttons cleanly in place.
+
+### Fixed
+- **Whole-Sentence Translation Across Inline Links & Formatting:** Encodes sentences split by links or bold/italic tags on a single line with `<aN>...</aN>` markers so translation engines keep natural word order and spacing instead of translating broken fragments, with layout-aware `v5:` cache keys and selective per-sentence fallback.
+- **Mixed-Script Second Pass & File-Name Protection:** Automatically catches untranslated non-Latin phrases left behind in mixed-language posts on Google Translate Free (2.5s bounded pass, preserving Greek symbols and quoted words) and masks file names like `message.txt` or `CLAUDE.md` without swallowing adjacent CJK text or overriding Custom Glossary terms.
+- **Zero Recursive Error Overlays & Clean Reload Detection:** Excludes all `[data-tgtr-owned="true"]` overlays across adapters and controllers so error strips can never be re-extracted into nested loops, and detects `Extension context invalidated` to stop background scans cleanly with a localized tab-refresh notice.
 
 ## [2.4.2] - 2026-12-09
 

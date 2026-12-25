@@ -28,13 +28,14 @@ Available for **Chrome / Edge / Brave / Arc / Vivaldi** and **Firefox Desktop (v
 | **Threads** | Feed + DM (`/messages` + shared posts) | Preserves `Translate` & `1/2` counters | Yes (Lexical) |
 | **Discord Web** | Per-channel SPA rules | Reply quotes & dark themes | Yes (Slate) |
 | **WhatsApp Web** | Per-chat / group rules | Reply quotes | Yes (Lexical) |
+| **GitHub** | Opt-in Markdown & Discussions | Code-safe READMEs, Issues, PRs, `<details>` & Smart Catch-up | Yes (`textarea`) |
 
 ---
 
 ## Install & Load Locally
 
 ### From Source or GitHub Releases
-1. Download `chatgloss-chrome-v2.4.2.zip` or `chatgloss-firefox-v2.4.2.zip` from [GitHub Releases](https://github.com/UnnamedPeople-Chin/chatgloss/releases), or build locally:
+1. Download `chatgloss-chrome-v2.5.0.zip` or `chatgloss-firefox-v2.5.0.zip` from [GitHub Releases](https://github.com/UnnamedPeople-Chin/chatgloss/releases), or build locally:
    ```bash
    npm ci
    npm run build

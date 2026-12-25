@@ -4,10 +4,46 @@ export const ZH_CN_CHANGELOG_RELEASES: LocalizedReleaseMap = {
   Unreleased: {
     sections: [
       {
-        heading: 'Planned (V2.5+)',
+        heading: 'Planned (V2.6+)',
         items: [
           {
             text: 'Safari Web Extension 打包支持及按站点自定义快捷键。',
+          },
+        ],
+      },
+    ],
+  },
+  '2.5.0': {
+    summary:
+      '新增代码安全的 GitHub Markdown 与 Discussions 翻译，升级跨链接整句翻译与混合语言二次补翻，补全 Telegram Web K 文档说明和内联按钮翻译，并防止错误提示递归嵌套。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'GitHub Markdown 与 Discussions 支持 (`github.com`)',
+            text: '就地翻译 README、Issue/PR 正文、Discussions、标题、表格、嵌套列表与 `<details>` 折叠摘要，同时完整保护 `<pre>`、`<code>`、`<kbd>`、徽章与 `<svg>` 图标。默认以 `原文` 启用，开启后采用 `all-foreign`，支持自顶向下 Smart Catch-up 与评论 `<textarea>` 翻译。',
+          },
+          {
+            lead: 'Telegram Web K 文档说明与内联键盘按钮翻译',
+            text: '提取 `.document-container > .document-message` 内的文档说明（含分组文件且不改动文件名与大小），并直接翻译 `.reply-markup-button-text` 内联按钮文本。',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: '跨链接与行内格式的整句翻译编解码',
+            text: '将包含链接或粗体/斜体的句子合并为单行并使用 `<aN>...</aN>` 标记，避免断句误译并保持自然语序与空格，同时升级布局感知 `v5:` 缓存键与按句选择性回退。',
+          },
+          {
+            lead: '混合脚本二次补翻与文件名保护',
+            text: '在 Google Translate Free 上自动补翻混合语言帖子中遗留的非拉丁短语（2.5 秒超时保护，保留希腊符号与引号词），并保护 `message.txt`、`CLAUDE.md` 等文件名，不会吞掉紧邻的中日文或覆盖自定义术语表。',
+          },
+          {
+            lead: '杜绝错误提示递归嵌套与优雅处理扩展重载',
+            text: '在所有适配器与控制器中彻底排除 `[data-tgtr-owned="true"]` 节点，避免错误条被反复提取堆叠；检测到 `Extension context invalidated` 时自动停止扫描并提示刷新标签页。',
           },
         ],
       },

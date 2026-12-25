@@ -4,10 +4,46 @@ export const PT_CHANGELOG_RELEASES: LocalizedReleaseMap = {
   Unreleased: {
     sections: [
       {
-        heading: 'Planned (V2.5+)',
+        heading: 'Planned (V2.6+)',
         items: [
           {
             text: 'Suporte ao Safari Web Extension e atalhos de teclado personalizaveis por plataforma.',
+          },
+        ],
+      },
+    ],
+  },
+  '2.5.0': {
+    summary:
+      'Adiciona traducao segura para codigo em GitHub Markdown e Discussions, aprimora frases com links e textos mistos, inclui legendas de documentos e botoes inline no Telegram Web K e protege os avisos de erro contra loops e recarregamentos.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Suporte a GitHub Markdown e Discussions (`github.com`)',
+            text: 'Traduz READMEs, descricoes de Issues/PRs, Discussions, titulos, tabelas, listas aninhadas e `<details>` no local sem tocar em `<pre>`, `<code>`, `<kbd>`, badges ou icones `<svg>`. Inicia em `Original`, usa `all-foreign` ao ativar e suporta Smart Catch-up e traducao de `<textarea>`.',
+          },
+          {
+            lead: 'Legendas de documentos e botoes inline no Telegram Web K',
+            text: 'Extrai legendas dentro de `.document-container > .document-message` (inclusive arquivos agrupados sem alterar nome ou tamanho) e traduz botoes `.reply-markup-button-text` diretamente.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Traducao de frases inteiras com links e formatacao',
+            text: 'Envia frases divididas por links ou negrito em uma unica linha com marcadores `<aN>...</aN>` para manter ordem natural e espacamento, com chaves de cache `v5:` sensiveis ao layout e fallback seletivo por frase.',
+          },
+          {
+            lead: 'Segunda passagem mista e protecao de nomes de arquivo',
+            text: 'Captura trechos nao latinos ignorados em posts mistos no Google Translate Free (limite de 2,5 s, preservando simbolos gregos e citacoes) e protege nomes como `message.txt` ou `CLAUDE.md` sem engolir texto CJK nem sobrescrever o Glossario.',
+          },
+          {
+            lead: 'Fim de erros recursivos e deteccao limpa de recarga',
+            text: 'Ignora todos os elementos `[data-tgtr-owned="true"]` nos adaptadores e controladores para impedir avisos de erro empilhados, e detecta `Extension context invalidated` para pausar varreduras com aviso claro para atualizar a aba.',
           },
         ],
       },

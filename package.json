@@ -1,9 +1,9 @@
 {
   "name": "telegloss",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
-  "description": "Cross-platform ChatGloss translator for Telegram, X, Threads, Discord, and WhatsApp with 15+ target languages, 8 UI locales, non-destructive in-place replacement, Hybrid AI assist, and persistent rules.",
+  "description": "Cross-platform ChatGloss translator for Telegram, X, Threads, Discord, WhatsApp, and GitHub with 15+ target languages, 8 UI locales, non-destructive in-place replacement, Hybrid AI assist, and persistent rules.",
   "scripts": {
     "gen:icons": "node scripts/gen-icons.mjs",
     "gen:store-assets": "node scripts/gen-store-assets.mjs",

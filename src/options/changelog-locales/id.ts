@@ -4,10 +4,46 @@ export const ID_CHANGELOG_RELEASES: LocalizedReleaseMap = {
   Unreleased: {
     sections: [
       {
-        heading: 'Planned (V2.5+)',
+        heading: 'Planned (V2.6+)',
         items: [
           {
             text: 'Wrapper Safari Web Extension serta dukungan kustomisasi pintasan keyboard per situs.',
+          },
+        ],
+      },
+    ],
+  },
+  '2.5.0': {
+    summary:
+      'Menambahkan dukungan terjemahan GitHub Markdown dan Discussions yang aman terhadap kode, meningkatkan akurasi kalimat lintas tautan dan post campur bahasa, mencakup caption dokumen dan tombol keyboard inline Telegram Web K, serta mencegah error bertumpuk saat ekstensi dimuat ulang.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Dukungan GitHub Markdown & Discussions (`github.com`)',
+            text: 'Menerjemahkan README, deskripsi Issue/PR, Discussions, judul, tabel, daftar bersarang, dan ringkasan `<details>` langsung di tempat tanpa menyentuh `<pre>`, `<code>`, `<kbd>`, badge, atau ikon `<svg>`. Mulai opt-in di `Asli`, default `all-foreign` saat aktif, lengkap dengan Smart Catch-up dari atas dan terjemahan kolom komentar `<textarea>`.',
+          },
+          {
+            lead: 'Caption Dokumen & Tombol Inline Keyboard Telegram Web K',
+            text: 'Mengekstrak caption di dalam `.document-container > .document-message` (termasuk post dokumen grup tanpa mengubah nama/ukuran file) serta menerjemahkan tombol `.reply-markup-button-text` secara rapi di tempat.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Terjemahan Kalimat Utuh Lintas Tautan & Format Inline',
+            text: 'Mengirim kalimat yang terpotong link atau teks tebal/miring dalam satu baris dengan penanda `<aN>...</aN>` agar urutan kata dan spasi tetap natural tanpa terjemahan terpotong, didukung cache key `v5:` sadar tata letak dan fallback selektif per kalimat.',
+          },
+          {
+            lead: 'Pass Kedua Campur Bahasa & Proteksi Nama File',
+            text: 'Menangkap frasa non-Latin yang terlewat pada post campur bahasa di Google Translate Free (batas 2,5 detik, tetap menjaga simbol Yunani dan kata kutipan) serta melindungi nama file seperti `message.txt` atau `CLAUDE.md` tanpa menelan teks CJK atau menimpa Glossary custom.',
+          },
+          {
+            lead: 'Bebas Loop Kotak Error & Deteksi Reload Ekstensi',
+            text: 'Mengecualikan seluruh overlay `[data-tgtr-owned="true"]` di semua adapter dan controller agar kotak error tidak pernah memicu ekstraksi rekursif bertumpuk, serta mendeteksi `Extension context invalidated` untuk menghentikan scan secara bersih dengan pesan muat ulang tab.',
           },
         ],
       },

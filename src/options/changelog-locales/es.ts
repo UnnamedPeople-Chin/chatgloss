@@ -4,10 +4,46 @@ export const ES_CHANGELOG_RELEASES: LocalizedReleaseMap = {
   Unreleased: {
     sections: [
       {
-        heading: 'Planned (V2.5+)',
+        heading: 'Planned (V2.6+)',
         items: [
           {
             text: 'Compatibilidad con Safari Web Extension y atajos de teclado configurables por sitio.',
+          },
+        ],
+      },
+    ],
+  },
+  '2.5.0': {
+    summary:
+      'Agrega traduccion segura para codigo en GitHub Markdown y Discussions, mejora oraciones divididas por enlaces y publicaciones bilingues, cubre leyendas de documentos y botones inline en Telegram Web K y blinda las tarjetas de error ante bucles y recargas.',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'Soporte para GitHub Markdown y Discussions (`github.com`)',
+            text: 'Traduce READMEs, descripciones de Issues/PRs, Discussions, titulos, tablas, listas anidadas y `<details>` en el sitio sin alterar `<pre>`, `<code>`, `<kbd>`, insignias ni iconos `<svg>`. Empieza en `Original`, usa `all-foreign` al activarse e incluye Smart Catch-up y traduccion de `<textarea>`.',
+          },
+          {
+            lead: 'Leyendas de documentos y botones inline en Telegram Web K',
+            text: 'Extrae leyendas dentro de `.document-container > .document-message` (incluyendo archivos agrupados sin tocar nombres ni tamanos) y traduce los botones `.reply-markup-button-text` directamente.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'Traduccion de oraciones completas con enlaces y formato',
+            text: 'Envia oraciones divididas por enlaces o negritas en una sola linea con marcas `<aN>...</aN>` para conservar el orden natural y el espaciado, con claves de cache `v5:` sensibles al formato y reintento selectivo por oracion.',
+          },
+          {
+            lead: 'Segunda pasada multiescritura y proteccion de nombres de archivo',
+            text: 'Traduce frases no latinas omitidas en publicaciones mixtas en Google Translate Free (limite de 2.5 s, respetando simbolos griegos y palabras citadas) y protege nombres como `message.txt` o `CLAUDE.md` sin afectar texto CJK ni el glosario.',
+          },
+          {
+            lead: 'Sin errores recursivos y deteccion limpia de recarga',
+            text: 'Excluye los nodos `[data-tgtr-owned="true"]` en todos los adaptadores y controladores para evitar tarjetas de error anidadas, y detecta `Extension context invalidated` para detener escaneos con un aviso claro de actualizacion.',
           },
         ],
       },

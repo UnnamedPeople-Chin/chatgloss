@@ -4,10 +4,46 @@ export const JA_CHANGELOG_RELEASES: LocalizedReleaseMap = {
   Unreleased: {
     sections: [
       {
-        heading: 'Planned (V2.5+)',
+        heading: 'Planned (V2.6+)',
         items: [
           {
             text: 'Safari Web Extension 対応ラッパーおよびサイト別のカスタムショートカット設定。',
+          },
+        ],
+      },
+    ],
+  },
+  '2.5.0': {
+    summary:
+      'コードを保護する GitHub Markdown・Discussions 翻訳を追加し、リンク跨ぎの全文翻訳と混在スクリプト補完を強化、Telegram Web K のドキュメントキャプションとインラインボタンに対応し、エラー表示の再帰ループも解消しました。',
+    sections: [
+      {
+        heading: 'Added',
+        items: [
+          {
+            lead: 'GitHub Markdown・Discussions 対応 (`github.com`)',
+            text: 'README、Issue/PR 本文、Discussions、タイトル、表、入れ子リスト、`<details>` の要約を `<pre>`・`<code>`・`<kbd>`・バッジ・`<svg>` を壊さずその場で翻訳します。初期状態は `原文` のオプトインで、有効時は `all-foreign`、Smart Catch-up やコメント `<textarea>` 翻訳にも対応します。',
+          },
+          {
+            lead: 'Telegram Web K ドキュメントキャプション＆インラインボタン翻訳',
+            text: '`.document-container > .document-message` 内のキャプション（グループ添付を含む、ファイル名・サイズは保護）を抽出し、`.reply-markup-button-text` インラインボタンも自然に翻訳します。',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        items: [
+          {
+            lead: 'リンク・装飾を跨ぐ全文翻訳コーデック',
+            text: 'リンクや太字・斜体で分断された文を `<aN>...</aN>` タグ付きで1行にまとめて翻訳し、自然な語順とスペースを維持します。レイアウト対応の `v5:` キャッシュキーと文単位のフォールバックも導入しました。',
+          },
+          {
+            lead: '混在言語の2段目翻訳とファイル名保護',
+            text: 'Google Translate Free で混在投稿に残った非ラテン語句を自動補完し（2.5秒上限、ギリシャ文字や引用語は保護）、`message.txt` や `CLAUDE.md` などのファイル名を隣接する日本語やカスタム用語集を壊さず保護します。',
+          },
+          {
+            lead: 'エラー表示の再帰ループ防止と再読み込み検知',
+            text: '全アダプターとコントローラーで `[data-tgtr-owned="true"]` 要素を除外してエラーの入れ子化を防ぎ、`Extension context invalidated` 検知時はスキャンを停止してタブ更新案内を表示します。',
           },
         ],
       },

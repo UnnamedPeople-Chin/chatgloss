@@ -1,4 +1,4 @@
-# Store Review & Submission Guide (ChatGloss v2.4.2)
+# Store Review & Submission Guide (ChatGloss v2.5.0)
 
 Repository: https://github.com/UnnamedPeople-Chin/chatgloss
 Privacy Policy URL (GitHub Pages): https://unnamedpeople-chin.github.io/chatgloss/privacy.html
@@ -21,6 +21,7 @@ Translate foreign-language messages, social posts, and outgoing compose drafts c
    - `https://threads.com/*`, `https://www.threads.com/*`, `https://threads.net/*`, `https://www.threads.net/*`
    - `https://discord.com/*`
    - `https://web.whatsapp.com/*`
+   - `https://github.com/*`
    Required so the content script runs only on these user-supported messaging and feed apps to extract visible text nodes, preserve emojis/metadata, and render in-place translations when enabled by the user.
 3. **`host_permissions`: `https://translate.googleapis.com/*`**
    Used by the background service worker to translate visible message text or compose drafts via HTTPS when the user selects Google Translate Free as their translation engine.
@@ -40,14 +41,14 @@ Translate foreign-language messages, social posts, and outgoing compose drafts c
 ## 2. Firefox Add-ons (AMO): Reviewer Build & Verification Notes
 
 Upload:
-- **Add-on package:** `release/chatgloss-firefox-v2.4.2.zip`
-- **Source code archive:** `release/chatgloss-source-v2.4.2.zip`
+- **Add-on package:** `release/chatgloss-firefox-v2.5.0.zip`
+- **Source code archive:** `release/chatgloss-source-v2.5.0.zip`
 
 ### Exact Reproducible Build Instructions (Node 22 LTS)
 Environment tested on **Node.js `v22.x`** and **npm `10+`**. No native addons, Python, Rust, or external network downloads during compilation.
 
 ```bash
-unzip chatgloss-source-v2.4.2.zip -d chatgloss-src
+unzip chatgloss-source-v2.5.0.zip -d chatgloss-src
 cd chatgloss-src
 npm ci
 npm run typecheck
@@ -56,7 +57,7 @@ npm run build:firefox
 ```
 
 - Built output directory: `dist/firefox/`
-- Packaged output should match `chatgloss-firefox-v2.4.2.zip` (`manifests/base.json` + `manifests/firefox.json`, bundled via `esbuild` in `scripts/build.mjs` without minifying away readability or injecting remote URLs; `build.mjs` minifies in production builds as standard bundling while keeping full unminified TypeScript source in `src/`).
+- Packaged output should match `chatgloss-firefox-v2.5.0.zip` (`manifests/base.json` + `manifests/firefox.json`, bundled via `esbuild` in `scripts/build.mjs` without minifying away readability or injecting remote URLs; `build.mjs` minifies in production builds as standard bundling while keeping full unminified TypeScript source in `src/`).
 
 ### Key Notes for Reviewers
 - **Gecko `data_collection_permissions`:** Declared as `required: ["websiteContent"]` because the extension transmits user-selected visible message/post text directly to the active translation API (`translate.googleapis.com` or user-supplied BYOK endpoint).
