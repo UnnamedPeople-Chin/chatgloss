@@ -10,6 +10,36 @@ const GOOGLE_ENDPOINT = 'https://translate.googleapis.com/translate_a/single';
 const TIMEOUT_MS = 12000;
 const LEFTOVER_TIMEOUT_MS = 2500;
 
+// "разобрали" means "snapped up" for things that run out, but Google reads "sorted" or "deleted".
+const SNAPPED_UP_REGEX =
+  /(\d[^\n!?]{0,40}(?:подпис|аккаунт|билет|мест|ключ|промокод|подар|штук|товар)\p{L}*(?:<\/a\d+>)?\s+уже\s+)разобрали(?!\p{L}|\s+\p{L})/giu;
+// A singular "prompt" before another word may be the adjective, so that one is left to Google.
+const PROMPT_NOUN_REGEX = /\bprompt(?:s\b|\b(?![^\S\n]+\p{L}))/giu;
+
+function matchCase(word: string, model: string): string {
+  if (model === model.toUpperCase()) return word.toUpperCase();
+  return /^\p{Lu}/u.test(model) ? word[0]!.toUpperCase() + word.slice(1) : word;
+}
+
+/**
+ * Rewrites the few words Google Translate reliably misreads. `restore` undoes, in the
+ * translation, the rewrites that were only there to steer Google.
+ */
+function clarifySource(maskedText: string, targetLang: string): { text: string; restore: (t: string) => string } {
+  const text = maskedText
+    .replace(SNAPPED_UP_REGEX, '$1расхватали')
+    .replace(/\bpromts\b/gi, (typo) => matchCase('prompts', typo));
+  // Indonesian uses "prompt" as is, but Google writes "petunjuk" or "perintah". Sent as "script" it
+  // comes back as "skrip" in the right word order, unless the post talks about scripts as well.
+  if (targetLang !== 'id' || /s[ck]ript/i.test(text) || text.search(PROMPT_NOUN_REGEX) < 0) {
+    return { text, restore: (t) => t };
+  }
+  return {
+    text: text.replace(PROMPT_NOUN_REGEX, (word) => matchCase(/s$/i.test(word) ? 'scripts' : 'script', word)),
+    restore: (t) => t.replace(/\b(?:skrip|naskah|scripts?)/gi, (word) => matchCase('prompt', word)),
+  };
+}
+
 export function parseGoogleFreePayload(payload: unknown): { text: string; detectedLang: string } {
   if (!Array.isArray(payload) || !Array.isArray(payload[0])) {
     throw new ProviderError('Format respons Google Translate tidak valid', true);
@@ -59,7 +89,9 @@ export async function translateWithGoogleFree(
   input: ProviderTranslateInput,
 ): Promise<ProviderTranslateOutput> {
   const fetchFn = input.fetchImpl ?? fetch;
-  const { maskedText, tokens } = protectTokens(input.text, input.glossary);
+  const masked = protectTokens(input.text, input.glossary);
+  const { tokens } = masked;
+  const { text: maskedText, restore } = clarifySource(masked.maskedText, input.targetLang);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -89,7 +121,7 @@ export async function translateWithGoogleFree(
       }
     }
 
-    const restored = restoreTokens(parsed.text, tokens).trim();
+    const restored = restoreTokens(restore(parsed.text), tokens).trim();
     if (!restored) {
       throw new ProviderError('Hasil terjemahan kosong', true);
     }

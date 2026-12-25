@@ -20,6 +20,12 @@ const WEB_A_BUBBLE_SELECTOR = '.Message.message-list-item[data-message-id], .Mes
 const WEB_A_SERVICE_BUBBLE_SELECTOR =
   '.Message[data-message-id], .ActionMessage[data-message-id]';
 
+// Class names of these buttons are hashed in production, so the test id is the only stable hook.
+// The excluded types carry labels that Telegram already shows in the interface language.
+const WEB_A_BUTTON_TEXT_SELECTOR =
+  '[data-testid^="inline-button-"]:not([data-testid$="-suggestedMessage"], [data-testid$="-openThread"]) > span';
+const WEB_A_BUTTON_META_SELECTOR = '.icon, svg';
+
 export class TelegramWebAAdapter implements SiteAdapter {
   readonly id = 'telegram-web-a' as const;
   readonly siteId = 'telegram' as const;
@@ -137,6 +143,36 @@ export class TelegramWebAAdapter implements SiteAdapter {
       originalDir: detectOriginalDir(textContainer, plainText),
       preserveMetaSelector: WEB_A_META_SELECTOR,
     };
+  }
+
+  findExtraItems(root: ParentNode): ExtractedMessage[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(WEB_A_BUBBLE_SELECTOR)).flatMap((bubble) =>
+      this.extractExtraItemsFromBubble(bubble),
+    );
+  }
+
+  extractExtraItemsFromBubble(bubble: HTMLElement): ExtractedMessage[] {
+    // Buttons on service messages (gift offers and the like) are labelled by Telegram too.
+    if (!bubble.matches(WEB_A_BUBBLE_SELECTOR)) return [];
+    if (bubble.classList.contains('ActionMessage') || bubble.querySelector('.ActionMessage')) return [];
+    const messageId = bubble.getAttribute('data-message-id');
+    if (!messageId) return [];
+
+    const out: ExtractedMessage[] = [];
+    bubble.querySelectorAll<HTMLElement>(WEB_A_BUTTON_TEXT_SELECTOR).forEach((textContainer, idx) => {
+      const plainText = extractCleanMessageText(textContainer, WEB_A_BUTTON_META_SELECTOR);
+      if (!plainText) return;
+      out.push({
+        messageId: `${messageId}:btn-${idx}`,
+        textContainer,
+        bubbleElement: bubble,
+        plainText,
+        originalDir: detectOriginalDir(textContainer, plainText),
+        preserveMetaSelector: WEB_A_BUTTON_META_SELECTOR,
+        surfaceKind: 'button',
+      });
+    });
+    return out;
   }
 
   findReplyQuotes(root: ParentNode): ExtractedMessage[] {
